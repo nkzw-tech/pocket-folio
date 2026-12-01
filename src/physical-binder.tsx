@@ -31,6 +31,7 @@ import {
 } from './binder-pages';
 import { useMissingArtwork } from './binder-preferences';
 import { cardAssetURL } from './card-assets';
+import { CardImage, CardImagePriority } from './card-image';
 import { CardScan, cardLightEvents } from './card-scan';
 import { CardSearch } from './card-search';
 import { clamp, type PageGrip } from './flexible-page-math';
@@ -51,9 +52,10 @@ function subscribeToScreen(change: () => void) {
 function CardBack({ card, className = '' }: { card: BinderCard; className?: string }) {
   return (
     <span className={`folio-card-back ${className}`} data-language={card.language}>
-      <img
+      <CardImage
         alt=""
         crossOrigin="anonymous"
+        decoding="async"
         src={cardAssetURL(
           card.language === 'ja'
             ? '/cards/japanese-card-sides.png'
@@ -975,8 +977,12 @@ export function PhysicalBinder({
               inert={role !== 'folio-rest' || Boolean(turn) || (narrow && mobileSide !== side)}
               key={key}
             >
-              {!doubleSided && <PageUnderlay {...pageProps} page={page} />}
-              <Page {...pageProps} page={page} />
+              <CardImagePriority
+                value={role === 'folio-rest' && (!narrow || mobileSide === side) ? 'high' : 'low'}
+              >
+                {!doubleSided && <PageUnderlay {...pageProps} page={page} />}
+                <Page {...pageProps} page={page} />
+              </CardImagePriority>
             </div>
           ))}
           <BinderCanvas

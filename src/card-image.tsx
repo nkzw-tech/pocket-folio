@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { observeAhead } from './observe-ahead';
+
+export const CardImagePriority = createContext<'high' | 'low' | undefined>(undefined);
 
 export function CardImage({
   alt,
-  loading,
+  loading: requestedLoading,
   src,
   ...props
 }: Omit<ComponentProps<'img'>, 'ref' | 'src'> & { alt: string; src: string }) {
   const image = useRef<HTMLImageElement>(null);
+  const priority = useContext(CardImagePriority);
+  const loading = priority ? 'eager' : requestedLoading;
   const [decoded, setDecoded] = useState<string>();
   useEffect(() => {
     const node = image.current;
@@ -50,6 +54,7 @@ export function CardImage({
       {...props}
       alt={alt}
       data-loaded={decoded === src || undefined}
+      fetchPriority={priority ?? props.fetchPriority}
       key={src}
       loading={loading}
       ref={image}

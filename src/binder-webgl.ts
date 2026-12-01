@@ -169,6 +169,12 @@ export function createBinderScene(
     return faces.get(el);
   }
   let idle = 0;
+  function scheduleNeighbor() {
+    idle =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(warmNeighbor, { timeout: 500 })
+        : window.setTimeout(warmNeighbor, 32);
+  }
   function warmNeighbor() {
     idle = 0;
     if (turn || disposed || layout) {
@@ -195,7 +201,7 @@ export function createBinderScene(
       if (face.behind) {
         renderer.initTexture(face.behind);
       }
-      idle = window.requestIdleCallback(warmNeighbor);
+      scheduleNeighbor();
     }
   }
   function measure() {
@@ -396,8 +402,8 @@ export function createBinderScene(
       book.dataset.webgl = '';
       onReady();
     }
-    if (!turn && !idle && typeof window.requestIdleCallback === 'function') {
-      idle = window.requestIdleCallback(warmNeighbor);
+    if (!turn && !idle) {
+      scheduleNeighbor();
     }
     if (turn && turn.progress === undefined) {
       invalidate();
@@ -475,7 +481,11 @@ export function createBinderScene(
       disposed = true;
       cancelAnimationFrame(frame);
       if (idle) {
-        window.cancelIdleCallback(idle);
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idle);
+        } else {
+          window.clearTimeout(idle);
+        }
       }
       light(null);
       for (const name of interactionEvents) {
