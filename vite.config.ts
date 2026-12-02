@@ -1,4 +1,4 @@
-import nkzw from '@nkzw/oxlint-config/with-sorting';
+import nkzw from '@nkzw/oxlint-config/vite-plus/with-sorting';
 import fbtee from '@nkzw/vite-plugin-fbtee';
 import { voidReact } from '@void/react/plugin';
 import { defineConfig } from 'vite-plus';
@@ -26,6 +26,7 @@ export default defineConfig({
     singleQuote: true,
   },
   lint: {
+    env: nkzw.env,
     extends: [nkzw],
     ignorePatterns: [
       'dist/',
