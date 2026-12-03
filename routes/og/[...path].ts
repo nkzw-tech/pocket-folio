@@ -39,5 +39,17 @@ export const GET = defineHandler(async (c) => {
     c.header('Cache-Control', 'no-store');
     return c.notFound();
   }
-  return socialImage(preview, c.req.url, kind === 'p' || kind === 'b');
+  const revocable = kind === 'p' || kind === 'b';
+  if (revocable || import.meta.env.DEV) {
+    return socialImage(preview, c.req.url, revocable);
+  }
+  const cache = await caches.open('pocket-folio-catalog-previews-v1');
+  const key = new URL(c.req.path, c.req.url).href;
+  const cached = await cache.match(key);
+  if (cached) {
+    return cached;
+  }
+  const image = await socialImage(preview, c.req.url, false);
+  c.executionCtx.waitUntil(cache.put(key, image.clone()));
+  return image;
 });

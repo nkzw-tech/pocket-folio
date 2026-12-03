@@ -71,10 +71,7 @@ export default defineConfig({
     title: 'Pocket Folio',
   },
   inference: { build: 'vp run fbtee:all && vp -C . build' },
-  routing: {
-    revalidate: { '/og/cards/*': 86_400, '/og/home': 86_400, '/og/sets/*': 86_400 },
-    typedRoutes: true,
-  },
+  routing: { typedRoutes: true },
   worker: {
     compatibility_date: '2026-11-01',
     compatibility_flags: ['nodejs_compat', 'no_handle_cross_request_promise_resolution'],
