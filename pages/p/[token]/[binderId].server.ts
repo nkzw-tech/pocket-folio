@@ -1,5 +1,6 @@
-import { defineHandler, type InferProps } from 'void';
+import { defineHandler, defineHead, type InferProps } from 'void';
 import { readPublicBinder } from '../../../db/profile';
+import { binderPreview, previewHead } from '../../../src/server/social-preview';
 
 export const loader = defineHandler(async (c) => {
   c.header('Cache-Control', 'no-store');
@@ -11,3 +12,7 @@ export const loader = defineHandler(async (c) => {
   return { document };
 });
 export type Props = InferProps<typeof loader>;
+
+export const head = defineHead<Props>((c, { document }) =>
+  previewHead(c.req.url, binderPreview(document)),
+);

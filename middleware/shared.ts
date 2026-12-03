@@ -16,7 +16,7 @@ export default defineMiddleware(async (c, next) => {
   // Let Void reuse prefetched catalog shells in this browser. They contain no
   // collection data; shared session metadata still excludes all shared caches.
   // API, account and shared-binder responses remain strictly no-store.
-  if (!pathname.startsWith('/assets/')) {
+  if (!pathname.startsWith('/assets/') && !pathname.startsWith('/og/')) {
     const catalogShell =
       c.req.method === 'GET' &&
       c.req.header('X-VoidPages') === 'true' &&

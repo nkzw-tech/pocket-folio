@@ -43,15 +43,14 @@ export default defineConfig({
       },
       { content: 'website', property: 'og:type' },
       {
-        content: 'https://assets.folio.nakazawa.tech/social/pocket-folio.png',
+        content: '/og/home',
         property: 'og:image',
       },
       { content: 'image/png', property: 'og:image:type' },
       { content: '1200', property: 'og:image:width' },
       { content: '630', property: 'og:image:height' },
       {
-        content:
-          'Pocket Folio — a fan of Japanese Pokémon VS cards on a dark, iridescent background.',
+        content: 'Pocket Folio — Japanese Pokémon VS cards.',
         property: 'og:image:alt',
       },
       { content: 'summary_large_image', name: 'twitter:card' },
@@ -61,19 +60,21 @@ export default defineConfig({
         name: 'twitter:description',
       },
       {
-        content: 'https://assets.folio.nakazawa.tech/social/pocket-folio.png',
+        content: '/og/home',
         name: 'twitter:image',
       },
       {
-        content:
-          'Pocket Folio — a fan of Japanese Pokémon VS cards on a dark, iridescent background.',
+        content: 'Pocket Folio — Japanese Pokémon VS cards.',
         name: 'twitter:image:alt',
       },
     ],
     title: 'Pocket Folio',
   },
   inference: { build: 'vp run fbtee:all && vp -C . build' },
-  routing: { typedRoutes: true },
+  routing: {
+    revalidate: { '/og/cards/*': 86_400, '/og/home': 86_400, '/og/sets/*': 86_400 },
+    typedRoutes: true,
+  },
   worker: {
     compatibility_date: '2026-11-01',
     compatibility_flags: ['nodejs_compat', 'no_handle_cross_request_promise_resolution'],

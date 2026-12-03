@@ -6,7 +6,7 @@ import process from 'node:process';
 const root = resolve(import.meta.dirname, '..');
 const cache = resolve(root, '.cache/card-assets/files');
 const entries = {};
-for (const directory of ['cards', 'set-logos', 'energy', 'social']) {
+for (const directory of ['cards', 'set-logos', 'energy']) {
   for (const file of await readdir(resolve(cache, directory), {
     recursive: true,
     withFileTypes: true,
