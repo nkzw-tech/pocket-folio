@@ -1,5 +1,4 @@
 import { Button } from '@astryxdesign/core/Button';
-import { useShared } from '@void/react';
 import { BookOpen, Plus, ZoomIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { CardStatusControl } from './app/card-status';
@@ -10,7 +9,7 @@ import {
   type CollectionDocument,
   type Command,
 } from './app/model';
-import { useWorkspace, type Shared } from './app/workspace';
+import { useLoadedWorkspace } from './app/workspace';
 import { AutoLoad } from './auto-load';
 import { languageName, type BinderCard, type BinderSet } from './binder-catalog';
 import { CardScan, cardLightEvents } from './card-scan';
@@ -29,17 +28,16 @@ const NewBinderDialog = lazy(async () => ({
 }));
 import { BinderCardPreview as CardPreview } from './binder-card-preview';
 export function CollectionBinder({ collection }: { collection?: BinderSet }) {
-  const { user } = useShared<Shared>();
-  return user ? (
-    <OwnedCatalog collection={collection} />
-  ) : (
-    <Catalog collection={collection} ownership={{}} />
+  const workspace = useLoadedWorkspace();
+  return (
+    <Catalog
+      collection={collection}
+      dispatch={workspace?.dispatch}
+      ownership={workspace?.document.ownership ?? emptyOwnership}
+    />
   );
 }
-function OwnedCatalog({ collection }: { collection?: BinderSet }) {
-  const { dispatch, document } = useWorkspace();
-  return <Catalog collection={collection} dispatch={dispatch} ownership={document.ownership} />;
-}
+const emptyOwnership: CollectionDocument['ownership'] = {};
 function Catalog({
   collection,
   dispatch,

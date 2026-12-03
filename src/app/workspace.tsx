@@ -46,6 +46,11 @@ type WorkspaceContext = {
 const Workspace = createContext<WorkspaceContext | null>(null);
 class WorkspaceLoadError extends Error {}
 
+export function useLoadedWorkspace() {
+  const workspace = useContext(Workspace);
+  return workspace?.loaded ? workspace : null;
+}
+
 export function useWorkspace() {
   const value = useContext(Workspace);
   if (!value) {
@@ -168,6 +173,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
   }, [data.loaded, readiness]);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState('');
+  const [failureDetail, setFailureDetail] = useState('');
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -187,6 +193,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
       requested.current = false;
       busy.current = true;
       setSyncing(true);
+      let step = 'Web Locks';
       try {
         await withWorkspaceLock(userId, async () => {
           if (!mounted.current || paused.current) {
@@ -201,6 +208,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
             loaded: loadedBinderIds.join(','),
             since: String(since ?? -1),
           });
+          step = 'fetch';
           const response = await fetch(
             batch.length ? '/api/workspace' : `/api/workspace?${query}`,
             batch.length
@@ -223,9 +231,11 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
                   headers: { [workspaceAccountHeader]: userId, 'X-Workspace-View': 'shelf' },
                 },
           );
+          step = `HTTP ${response.status}`;
           let state = await readResponse(response, userId);
           if (mounted.current) {
             try {
+              step = 'Fate receive';
               await client.mutations.workspace.receive({
                 input: { ...state, acknowledged: state.acknowledged ?? [] },
               });
@@ -236,17 +246,18 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
               // A response can race another tab's persisted revision. Rebase from
               // a fresh snapshot, retaining receipts and replaying unsent edits.
               query.set('since', '-1');
-              const snapshot = await readResponse(
-                await fetch(`/api/workspace?${query}`, {
-                  cache: 'no-store',
-                  headers: { [workspaceAccountHeader]: userId, 'X-Workspace-View': 'shelf' },
-                }),
-                userId,
-              );
+              step = 'snapshot fetch';
+              const response = await fetch(`/api/workspace?${query}`, {
+                cache: 'no-store',
+                headers: { [workspaceAccountHeader]: userId, 'X-Workspace-View': 'shelf' },
+              });
+              step = `snapshot HTTP ${response.status}`;
+              const snapshot = await readResponse(response, userId);
               if (!mounted.current || paused.current) {
                 return;
               }
               state = { ...snapshot, acknowledged: state.acknowledged ?? [] };
+              step = 'Fate rebase';
               await client.mutations.workspace.receive({
                 input: { ...state, acknowledged: state.acknowledged ?? [] },
               });
@@ -264,6 +275,19 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
             setAccountChanged(true);
           }
           setFailures((count) => count + 1);
+          const detail = [step];
+          if (error_ instanceof Error) {
+            detail.push(error_.name);
+            if (error_.cause instanceof Error) {
+              detail.push(error_.cause.name);
+            }
+            // Fixed persistence messages can identify a storage failure without
+            // displaying server payloads, account identifiers, or collection data.
+            if (/^fate: [A-Za-z ;.-]{1,160}$/.test(error_.message)) {
+              detail.push(error_.message.slice(6));
+            }
+          }
+          setFailureDetail(detail.join(' · '));
           setError(
             error_ instanceof Error
               ? error_.message
@@ -436,6 +460,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
           }
           return (
             <main className="shell workspace-retry">
+              <small role="status">{failureDetail}</small>
               <Button
                 label={text('Retry')}
                 onClick={() => void refresh().then(resetErrorBoundary)}

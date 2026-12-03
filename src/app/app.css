@@ -51,8 +51,13 @@
 }
 .workspace-retry {
   display: grid;
+  align-content: center;
+  gap: 8px;
   place-items: center;
   min-height: calc(100dvh - 160px);
+}
+.workspace-retry small {
+  color: var(--muted);
 }
 .binder-shelf {
   display: grid;
