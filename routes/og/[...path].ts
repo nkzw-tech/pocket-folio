@@ -43,7 +43,7 @@ export const GET = defineHandler(async (c) => {
   if (revocable || import.meta.env.DEV) {
     return socialImage(preview, c.req.url, revocable);
   }
-  const cache = await caches.open('pocket-folio-catalog-previews-v1');
+  const cache = await caches.open('pocket-folio-catalog-previews-v2');
   const key = new URL(c.req.path, c.req.url).href;
   const cached = await cache.match(key);
   if (cached) {

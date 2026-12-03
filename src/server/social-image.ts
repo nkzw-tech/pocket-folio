@@ -80,7 +80,7 @@ export async function socialImage(preview: SocialPreview, requestURL: string, re
         h1 {
           margin: 0;
           font-size: 64px;
-          line-height: 1.04;
+          line-height: 1.25;
           letter-spacing: -2px;
           overflow-wrap: anywhere;
           display: -webkit-box;
