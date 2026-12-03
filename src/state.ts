@@ -12,6 +12,17 @@ import {
 import { mergeWorkspace, workspaceResponseSchema } from './app/workspace-sync';
 import { workspaceTransport } from './workspace-live';
 
+const syncStorage = createIndexedDBStorage();
+
+export function withWorkspaceLock(userId: string, run: () => Promise<void>) {
+  const key = `binder-sync:${userId}`;
+  // Keep coordinating with already-open tabs. Fate also serializes operations
+  // within this browser context when Web Locks are unavailable.
+  return navigator.locks?.request
+    ? navigator.locks.request(key, run)
+    : syncStorage.exclusive(key, run);
+}
+
 type Workspace = {
   counts: string;
   document: string;

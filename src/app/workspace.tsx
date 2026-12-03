@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
+import { useRouter } from '@void/react';
 import {
   createContext,
   use,
@@ -16,7 +17,7 @@ import { FateClient, useFateClient, useRequest, useView, useLiveView } from 'rea
 import { auth } from 'void/client';
 import { text } from '../i18n/text';
 import { binderCoverImages, binderSummary, type BinderSummary } from '../profile';
-import { createWorkspaceClient, WorkspaceView } from '../state';
+import { createWorkspaceClient, withWorkspaceLock, WorkspaceView } from '../state';
 import { workspaceAccountChanged, workspaceAccountHeader } from '../workspace-account';
 import { RevisionView } from '../workspace-live';
 import { Loading } from './loading';
@@ -43,13 +44,15 @@ type WorkspaceContext = {
   summaries: Array<BinderSummary>;
 };
 const Workspace = createContext<WorkspaceContext | null>(null);
+class WorkspaceLoadError extends Error {}
+
 export function useWorkspace() {
   const value = useContext(Workspace);
   if (!value) {
     throw new Error(text('Sign in to edit a collection.'));
   }
   if (!value.loaded && value.error) {
-    throw new Error(value.error);
+    throw new WorkspaceLoadError(value.error);
   }
   use(value.ready);
   return value;
@@ -96,6 +99,7 @@ function LiveWorkspace({
   return null;
 }
 function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId: string }) {
+  const { pathname } = useRouter().url;
   const client = useFateClient();
   const { workspace } = useRequest({ workspace: { view: WorkspaceView } });
   const data = useView(WorkspaceView, workspace);
@@ -180,14 +184,11 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
         requested.current = true;
         return;
       }
-      if (!navigator.onLine) {
-        return;
-      }
       requested.current = false;
       busy.current = true;
       setSyncing(true);
       try {
-        await navigator.locks.request(`binder-sync:${userId}`, async () => {
+        await withWorkspaceLock(userId, async () => {
           if (!mounted.current || paused.current) {
             return;
           }
@@ -374,7 +375,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
     paused.current = true;
     requested.current = false;
     try {
-      await navigator.locks.request(`binder-sync:${userId}`, async () => {
+      await withWorkspaceLock(userId, async () => {
         const result = await auth.deleteUser({
           fetchOptions: { headers: { [workspaceAccountHeader]: userId } },
           password,
@@ -428,14 +429,24 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
         />
       )}
       <ErrorBoundary
-        fallbackRender={() => (
-          <main className="shell workspace-retry">
-            <Button label={text('Retry')} onClick={() => void refresh()} type="button">
-              {text('Retry')}
-            </Button>
-          </main>
-        )}
-        resetKeys={[data.loaded, error]}
+        fallbackRender={({ error: cause, resetErrorBoundary }) => {
+          if (!(cause instanceof WorkspaceLoadError)) {
+            // Route errors belong to the page boundary, which can reload a failed module.
+            throw cause;
+          }
+          return (
+            <main className="shell workspace-retry">
+              <Button
+                label={text('Retry')}
+                onClick={() => void refresh().then(resetErrorBoundary)}
+                type="button"
+              >
+                {text('Retry')}
+              </Button>
+            </main>
+          );
+        }}
+        resetKeys={[pathname, data.loaded, error]}
       >
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </ErrorBoundary>
