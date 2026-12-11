@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { createDb } from 'void/db';
+import { getRoom } from 'void/ws/server';
 import { ApiError, authorizeCommands, collectionChanges, type Grant } from '../src/api/policy';
 import { applyCommand, type Operation } from '../src/app/model';
-import { workspaceLive } from '../src/server/live';
 import {
   collectionWriteStatements,
   jsonChunks,
@@ -237,9 +237,13 @@ export async function syncWorkspace(
     // All changes, permission/revision checks and retry receipts commit in the same D1 transaction.
     const results = await db.batch(statements.map((statement) => prepare(db, statement)));
     if (results.at(-1)?.results.length) {
-      await workspaceLive
-        .publish(`workspace:${userId}`, { id: userId, revision: current.revision + 1 })
-        .catch(() => undefined); // Focus/reconnect reconciliation recovers missed notifications.
+      try {
+        await getRoom('/api/workspace-updates/[userId]', { params: { userId } }).actions.changed(
+          current.revision + 1,
+        );
+      } catch {
+        // The write is committed. Clients reconcile against D1 on reconnect or focus.
+      }
       return {
         acknowledged: operations.map(({ id }) => id),
         document: next,

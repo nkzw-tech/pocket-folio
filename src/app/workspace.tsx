@@ -13,13 +13,13 @@ import {
   type ReactNode,
 } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { FateClient, useFateClient, useRequest, useView, useLiveView } from 'react-fate';
+import { FateClient, useFateClient, useRequest, useView } from 'react-fate';
 import { auth } from 'void/client';
 import { text } from '../i18n/text';
 import { binderCoverImages, binderSummary, type BinderSummary } from '../profile';
 import { createWorkspaceClient, withWorkspaceLock, WorkspaceView } from '../state';
 import { workspaceAccountChanged, workspaceAccountHeader } from '../workspace-account';
-import { RevisionView } from '../workspace-live';
+import { watchWorkspaceRevision } from '../workspace-revision';
 import { Loading } from './loading';
 import type { CollectionDocument, Command, Operation } from './model';
 import { SyncNotification } from './sync-notification';
@@ -82,27 +82,6 @@ async function readResponse(response: Response, userId: string): Promise<Workspa
   }
   return workspaceResponseSchema.parse(body);
 }
-function LiveWorkspace({
-  refresh,
-  revision,
-  userId,
-}: {
-  refresh: () => Promise<void>;
-  revision: number;
-  userId: string;
-}) {
-  const { revision: remote } = useRequest(
-    { revision: { id: userId, view: RevisionView } },
-    { mode: 'stale-while-revalidate' },
-  );
-  const server = useLiveView(RevisionView, remote);
-  useEffect(() => {
-    if (server.revision > revision) {
-      void refresh();
-    }
-  }, [server.revision, revision, refresh]);
-  return null;
-}
 function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId: string }) {
   const { pathname } = useRouter().url;
   const client = useFateClient();
@@ -157,7 +136,6 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
   const requested = useRef(false);
   const paused = useRef(false);
   const [accountChanged, setAccountChanged] = useState(false);
-  const [connection, setConnection] = useState(0);
   const [failures, setFailures] = useState(0);
   const [readiness] = useState(() => {
     let resolve!: () => void;
@@ -321,19 +299,11 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
     return () => window.clearTimeout(timer);
   }, [data.loaded, pending.length, data.pending, failures, refresh]);
   useEffect(() => {
-    const sync = () => {
-      if (documentVisibility()) {
-        setConnection((value) => value + 1);
-        void refresh();
-      }
-    };
-    window.addEventListener('online', sync);
-    window.addEventListener('focus', sync);
-    return () => {
-      window.removeEventListener('online', sync);
-      window.removeEventListener('focus', sync);
-    };
-  }, [refresh]);
+    if (accountChanged) {
+      return;
+    }
+    return watchWorkspaceRevision(userId, () => serverRevision.current, refresh);
+  }, [accountChanged, refresh, userId]);
   const ensureBinder = useCallback(
     (id: string) => {
       // This is also called during render. Refs update after commit, so they can
@@ -409,7 +379,6 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
             text('Could not delete your account. Check your password and try again.'),
           );
         }
-        client.closeLiveSubscriptions();
         await client.mutations.workspace.erase();
         window.location.replace('/');
       });
@@ -475,23 +444,11 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
       >
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </ErrorBoundary>
-      <ErrorBoundary fallback={null} resetKeys={[connection]}>
-        <Suspense fallback={null}>
-          <LiveWorkspace
-            key={connection}
-            refresh={refresh}
-            revision={data.revision}
-            userId={userId}
-          />
-        </Suspense>
-      </ErrorBoundary>
     </Workspace>
   );
 }
-const documentVisibility = () => globalThis.document.visibilityState === 'visible';
 export function AccountWorkspace({ children, user }: { children: ReactNode; user: SessionUser }) {
   const [client] = useState(() => createWorkspaceClient(user.id));
-  useEffect(() => () => client.closeLiveSubscriptions(), [client]);
   return (
     <FateClient client={client}>
       <Suspense fallback={<Loading />}>

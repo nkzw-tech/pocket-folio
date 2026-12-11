@@ -1,4 +1,4 @@
-import { clientRoot, clientSchema, createClient, dataView, view, type EntityOf } from '@nkzw/fate';
+import { clientSchema, createClient, dataView, view, type EntityOf } from '@nkzw/fate';
 import { createIndexedDBStorage } from '@nkzw/fate-indexeddb';
 import { createPersistence } from '@nkzw/fate/persistence';
 import { z } from 'zod';
@@ -10,7 +10,6 @@ import {
   type Operation,
 } from './app/model';
 import { mergeWorkspace, workspaceResponseSchema } from './app/workspace-sync';
-import { workspaceTransport } from './workspace-live';
 
 const syncStorage = createIndexedDBStorage();
 
@@ -61,22 +60,13 @@ const schema = clientSchema({
     },
   },
 });
-const roots = {
-  revision: clientRoot<
-    { __typename: 'WorkspaceRevision'; id: string; revision: number },
-    'WorkspaceRevision'
-  >('WorkspaceRevision'),
-};
 export const createWorkspaceClient = (userId: string) =>
-  createClient<[typeof roots, Record<never, never>]>({
+  createClient({
     persistence: createPersistence({
       clientState: { limits: { maxStringLength: 16_000_000 } },
       key: `card-binder:user:${userId}:v2`,
       storage: createIndexedDBStorage(),
     }),
-    roots,
-    transport: workspaceTransport(userId),
-    types: [{ type: 'WorkspaceRevision' }],
   }).registerClientSchema(schema, ({ mutation }) => ({
     'workspace.enqueue': mutation('Workspace', {
       input: operationSchema,

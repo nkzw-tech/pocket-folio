@@ -10,6 +10,17 @@
         "migrations_dir": "./db/migrations"
       }
     ],
+    "migrations": [
+      {
+        "new_sqlite_classes": ["VoidLiveStreamDurableObject"],
+        "tag": "live-v1"
+      },
+      {
+        "deleted_classes": ["VoidLiveStreamDurableObject"],
+        "new_sqlite_classes": ["ApiWorkspaceUpdatesUserIdWs"],
+        "tag": "void-ws-v1"
+      }
+    ],
     "name": "pkmn-binder",
     "routes": [
       {
@@ -41,6 +52,17 @@
         "migrations_dir": "./db/migrations"
       }
     ],
+    "migrations": [
+      {
+        "new_sqlite_classes": ["VoidLiveStreamDurableObject"],
+        "tag": "live-v1"
+      },
+      {
+        "new_sqlite_classes": ["ApiWorkspaceUpdatesUserIdWs"],
+        "tag": "void-ws-v1",
+        "deleted_classes": ["VoidLiveStreamDurableObject"]
+      }
+    ],
     "name": "pkmn-binder",
     "routes": [
       {
@@ -61,7 +83,15 @@
     "vars": {
       "__VOID_EMAIL_FROM": "Pocket Folio <noreply@mail.pkmn.nakazawa.tech>"
     },
-    "compatibility_date": "2026-02-24"
+    "compatibility_date": "2026-02-24",
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "ApiWorkspaceUpdatesUserIdWs",
+          "class_name": "ApiWorkspaceUpdatesUserIdWs"
+        }
+      ]
+    }
   },
-  "text": "{\n  \"account_id\": \"004b3cabb810ff98895ea3a690f6ba00\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"pkmn-binder-db\",\n      \"database_id\": \"4d61e582-70f8-4ddf-b897-5b325e80b33d\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"name\": \"pkmn-binder\",\n  \"routes\": [\n    {\n      \"custom_domain\": true,\n      \"pattern\": \"folio.nakazawa.tech\"\n    },\n    {\n      \"custom_domain\": true,\n      \"pattern\": \"pkmn.nakazawa.tech\"\n    }\n  ],\n  \"send_email\": [\n    {\n      \"allowed_sender_addresses\": [\n        \"noreply@mail.pkmn.nakazawa.tech\"\n      ],\n      \"name\": \"SEND_EMAIL\"\n    }\n  ],\n  \"vars\": {\n    \"__VOID_EMAIL_FROM\": \"Pocket Folio <noreply@mail.pkmn.nakazawa.tech>\"\n  },\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
+  "text": "{\n  \"account_id\": \"004b3cabb810ff98895ea3a690f6ba00\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"pkmn-binder-db\",\n      \"database_id\": \"4d61e582-70f8-4ddf-b897-5b325e80b33d\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"migrations\": [\n    {\n      \"new_sqlite_classes\": [\n        \"VoidLiveStreamDurableObject\"\n      ],\n      \"tag\": \"live-v1\"\n    },\n    {\n      \"new_sqlite_classes\": [\n        \"ApiWorkspaceUpdatesUserIdWs\"\n      ],\n      \"tag\": \"void-ws-v1\",\n      \"deleted_classes\": [\n        \"VoidLiveStreamDurableObject\"\n      ]\n    }\n  ],\n  \"name\": \"pkmn-binder\",\n  \"routes\": [\n    {\n      \"custom_domain\": true,\n      \"pattern\": \"folio.nakazawa.tech\"\n    },\n    {\n      \"custom_domain\": true,\n      \"pattern\": \"pkmn.nakazawa.tech\"\n    }\n  ],\n  \"send_email\": [\n    {\n      \"allowed_sender_addresses\": [\n        \"noreply@mail.pkmn.nakazawa.tech\"\n      ],\n      \"name\": \"SEND_EMAIL\"\n    }\n  ],\n  \"vars\": {\n    \"__VOID_EMAIL_FROM\": \"Pocket Folio <noreply@mail.pkmn.nakazawa.tech>\"\n  },\n  \"compatibility_date\": \"2026-02-24\",\n  \"durable_objects\": {\n    \"bindings\": [\n      {\n        \"name\": \"ApiWorkspaceUpdatesUserIdWs\",\n        \"class_name\": \"ApiWorkspaceUpdatesUserIdWs\"\n      }\n    ]\n  }\n}\n"
 }

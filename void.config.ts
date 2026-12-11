@@ -11,6 +11,14 @@ export default defineConfig({
         migrations_dir: './db/migrations',
       },
     ],
+    migrations: [
+      { new_sqlite_classes: ['VoidLiveStreamDurableObject'], tag: 'live-v1' },
+      {
+        deleted_classes: ['VoidLiveStreamDurableObject'],
+        new_sqlite_classes: ['ApiWorkspaceUpdatesUserIdWs'],
+        tag: 'void-ws-v1',
+      },
+    ],
     name: 'pkmn-binder',
     routes: [
       { custom_domain: true, pattern: 'folio.nakazawa.tech' },

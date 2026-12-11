@@ -27,6 +27,22 @@ try {
     headers: { Origin: base },
   });
   assert.equal(signup.status(), 200);
+  // A second device has the same login and independent IndexedDB state.
+  const secondDevice = await browser.newContext({ storageState: await owner.storageState() });
+  const shelf = await secondDevice.newPage();
+  const liveRequests = [];
+  shelf.on('request', (request) => {
+    if (request.resourceType() === 'eventsource') {
+      liveRequests.push(request.url());
+    }
+  });
+  const connected = shelf.waitForEvent('websocket', {
+    predicate: (socket) => socket.url().includes('/api/workspace-updates/'),
+  });
+  await shelf.goto(base);
+  const updates = await connected;
+  const changed = updates.waitForEvent('framereceived', { timeout: 10_000 });
+  await shelf.locator('.library-heading').waitFor();
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await page
     .locator('.library-heading')
@@ -47,6 +63,10 @@ try {
   await copy.waitFor();
   await page.waitForFunction((button) => !button.disabled, await copy.elementHandle());
   const shareUrl = await controlValue(page.getByLabel('Read-only link'));
+  assert.equal(typeof JSON.parse((await changed).payload).revision, 'number');
+  await shelf.getByText('Smoke binder', { exact: true }).first().waitFor();
+  assert.deepEqual(liveRequests, []);
+  await secondDevice.close();
   assert(shareUrl.startsWith(base + '/b/'));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { exact: true, name: 'View Alakazam 1/102, owned' }).waitFor();
@@ -59,6 +79,21 @@ try {
   publicPage.setDefaultTimeout(10_000);
   publicPage.on('pageerror', (error) => errors.push(error.message));
   await publicPage.goto(shareUrl, { waitUntil: 'domcontentloaded' });
+  assert.equal(
+    await publicPage.evaluate(
+      (url) =>
+        new Promise((resolve) => {
+          const socket = new WebSocket(url);
+          socket.onerror = () => resolve('denied');
+          socket.onopen = () => {
+            socket.close();
+            resolve('connected');
+          };
+        }),
+      updates.url(),
+    ),
+    'denied',
+  );
   await publicPage
     .getByRole('button', { exact: true, name: 'View Alakazam 1/102, owned' })
     .waitFor();
