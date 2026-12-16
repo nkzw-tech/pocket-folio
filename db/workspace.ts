@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { waitUntil } from 'void';
 import { createDb } from 'void/db';
 import { getRoom } from 'void/ws/server';
 import { ApiError, authorizeCommands, collectionChanges, type Grant } from '../src/api/policy';
@@ -109,6 +110,12 @@ function commandScope(operations: Array<Operation>, grant?: Grant): ReadScope {
     }
   }
   return { binderIds: [...binderIds], ownershipIds: [...ownershipIds] };
+}
+
+async function notifyWorkspace(userId: string, revision: number) {
+  await getRoom('/api/workspace-updates/[userId]', { params: { userId } }).actions.changed(
+    revision,
+  );
 }
 
 export async function syncWorkspace(
@@ -237,13 +244,8 @@ export async function syncWorkspace(
     // All changes, permission/revision checks and retry receipts commit in the same D1 transaction.
     const results = await db.batch(statements.map((statement) => prepare(db, statement)));
     if (results.at(-1)?.results.length) {
-      try {
-        await getRoom('/api/workspace-updates/[userId]', { params: { userId } }).actions.changed(
-          current.revision + 1,
-        );
-      } catch {
-        // The write is committed. Clients reconcile against D1 on reconnect or focus.
-      }
+      // Only the notification is best-effort. Clients reconcile against D1 on reconnect or focus.
+      waitUntil(notifyWorkspace(userId, current.revision + 1));
       return {
         acknowledged: operations.map(({ id }) => id),
         document: next,

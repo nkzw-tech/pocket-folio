@@ -17,7 +17,12 @@ import { FateClient, useFateClient, useRequest, useView } from 'react-fate';
 import { auth } from 'void/client';
 import { text } from '../i18n/text';
 import { binderCoverImages, binderSummary, type BinderSummary } from '../profile';
-import { createWorkspaceClient, withWorkspaceLock, WorkspaceView } from '../state';
+import {
+  createWorkspaceClient,
+  withWorkspaceLock,
+  WorkspaceSyncView,
+  WorkspaceView,
+} from '../state';
 import { workspaceAccountChanged, workspaceAccountHeader } from '../workspace-account';
 import { watchWorkspaceRevision } from '../workspace-revision';
 import { Loading } from './loading';
@@ -93,12 +98,10 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
     () => JSON.parse(data.loadedBinderIds) as Array<string>,
     [data.loadedBinderIds],
   );
-  const loadedIds = useRef(loadedBinderIds);
   const wantedIds = useRef(new Set<string>());
   const documentRef = useRef(document);
   const waiters = useRef(new Map<string, { promise: Promise<void>; resolve: () => void }>());
   useEffect(() => {
-    loadedIds.current = loadedBinderIds;
     documentRef.current = document;
     for (const [id, waiter] of waiters.current) {
       if (loadedBinderIds.includes(id) || !document.binders.some((b) => b.id === id)) {
@@ -124,14 +127,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
       };
     });
   }, [data.counts, document, loadedBinderIds]);
-  const latest = useRef(pending);
-  const serverRevision = useRef(data.revision);
-  useEffect(() => {
-    serverRevision.current = data.revision;
-  }, [data.revision]);
-  useEffect(() => {
-    latest.current = pending;
-  }, [pending]);
+  const syncRef = useMemo(() => client.ref('Workspace', 'main', WorkspaceSyncView), [client]);
   const busy = useRef(false);
   const requested = useRef(false);
   const paused = useRef(false);
@@ -174,12 +170,15 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
       let step = 'Web Locks';
       try {
         await withWorkspaceLock(userId, async () => {
+          // A queued sync can acquire the lock before React commits the latest Fate update.
+          const { data: current } = await client.readView(WorkspaceSyncView, syncRef);
           if (!mounted.current || paused.current) {
             return;
           }
-          const batch = latest.current.slice(0, 50);
-          const since = serverRevision.current >= 0 ? serverRevision.current : undefined;
-          const loadedBinderIds = [...new Set([...loadedIds.current, ...wantedIds.current])];
+          const batch = (JSON.parse(current.pending) as Array<Operation>).slice(0, 50);
+          const since = current.revision >= 0 ? current.revision : undefined;
+          const loaded = JSON.parse(current.loadedBinderIds) as Array<string>;
+          const loadedBinderIds = [...new Set([...loaded, ...wantedIds.current])];
           const hydrateBinderIds = [...wantedIds.current];
           const query = new URLSearchParams({
             hydrate: hydrateBinderIds.join(','),
@@ -210,7 +209,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
                 },
           );
           step = `HTTP ${response.status}`;
-          let state = await readResponse(response, userId);
+          const state = await readResponse(response, userId);
           if (mounted.current) {
             try {
               step = 'Fate receive';
@@ -234,13 +233,11 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
               if (!mounted.current || paused.current) {
                 return;
               }
-              state = { ...snapshot, acknowledged: state.acknowledged ?? [] };
               step = 'Fate rebase';
               await client.mutations.workspace.receive({
-                input: { ...state, acknowledged: state.acknowledged ?? [] },
+                input: { ...snapshot, acknowledged: state.acknowledged ?? [] },
               });
             }
-            serverRevision.current = Math.max(serverRevision.current, state.revision);
             setError('');
             setFailures(0);
           }
@@ -286,7 +283,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
         }
       }
     },
-    [client, userId],
+    [client, syncRef, userId],
   );
   useEffect(() => {
     if (data.loaded && !pending.length && !waiters.current.size && !failures) {
@@ -302,8 +299,12 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
     if (accountChanged) {
       return;
     }
-    return watchWorkspaceRevision(userId, () => serverRevision.current, refresh);
-  }, [accountChanged, refresh, userId]);
+    return watchWorkspaceRevision(
+      userId,
+      () => client.peekView(WorkspaceSyncView, syncRef, { partial: true })?.data.revision ?? -1,
+      refresh,
+    );
+  }, [accountChanged, client, refresh, syncRef, userId]);
   const ensureBinder = useCallback(
     (id: string) => {
       // This is also called during render. Refs update after commit, so they can

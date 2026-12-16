@@ -12,26 +12,58 @@ allowBuilds:
   workerd: true
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  vite-plus: 1.10.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
+  vite-plus: 1.11.0
   vitest: 5.1.2
 
 minimumReleaseAgeExclude:
   - '@voidzero-dev/vite-plus-core'
   - vite-plus
-  - '@cloudflare/workers-types@5.20261209.1'
-  - '@cloudflare/workers-utils@0.64.0'
-  - '@nkzw/fate-indexeddb@2.4.0'
-  - '@nkzw/fate@2.4.0'
-  - '@nkzw/oxlint-config@4.1.2'
-  - '@types/node@26.6.12'
-  - lucide-react@1.90.0
-  - miniflare@5.20261208.1
-  - playwright-core@1.66.0
-  - playwright@1.66.0
-  - react-fate@2.4.0
-  - tsrs@7.1.0-rc.3
-  - wrangler@4.173.1
+  - '@astryxdesign/cli@0.7.26'
+  - '@astryxdesign/core@0.7.26'
+  - '@astryxdesign/theme-neutral@0.7.26'
+  - '@cloudflare/workers-utils@0.65.0'
+  - '@nkzw/fate-indexeddb@2.9.0'
+  - '@nkzw/fate@2.9.0'
+  - '@nkzw/fbtee-compiler@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-darwin-x64@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-linux-arm64-gnu@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-linux-arm64-musl@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-linux-x64-gnu@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-linux-x64-musl@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-win32-arm64-msvc@6.0.2'
+  - '@nkzw/oxc-transform-fbtee-binding-win32-x64-msvc@6.0.2'
+  - '@nkzw/vite-plugin-fbtee@6.0.2'
+  - '@tsrs/darwin-arm64@7.1.0-rc.5'
+  - '@tsrs/darwin-x64@7.1.0-rc.5'
+  - '@tsrs/linux-arm64-gnu@7.1.0-rc.5'
+  - '@tsrs/linux-arm64-musl@7.1.0-rc.5'
+  - '@tsrs/linux-x64-gnu@7.1.0-rc.5'
+  - '@tsrs/linux-x64-musl@7.1.0-rc.5'
+  - '@tsrs/win32-arm64@7.1.0-rc.5'
+  - '@tsrs/win32-x64@7.1.0-rc.5'
+  - '@void/deploy-cloudflare@1.17.0'
+  - '@void/deploy-core@1.17.0'
+  - '@void/edge@1.17.0'
+  - '@void/isr@1.17.0'
+  - '@void/platform@1.17.0'
+  - '@void/react@1.17.0'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.11.0'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.11.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.11.0'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0'
+  - fbtee@6.0.2
+  - lucide-react@1.93.0
+  - miniflare@5.20261210.0
+  - react-fate@2.9.0
+  - tsrs@7.1.0-rc.5
+  - void@1.17.0
+  - wrangler@4.174.0
 
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
@@ -41,7 +73,7 @@ onlyBuiltDependencies:
   - workerd
 
 overrides:
-  '@cloudflare/workers-types': 5.20261209.1
+  '@cloudflare/workers-types': 5.20261214.1
   better-auth: 1.7.30
   drizzle-orm: 0.45.4
   kysely: 0.29.9

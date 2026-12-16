@@ -37,8 +37,9 @@ export function watchWorkspaceRevision(
     }
   };
   const socket = connect('/api/workspace-updates/[userId]', {
+    heartbeat: 'wake',
     params: { userId },
-    reconnectDelayMs: 5000,
+    releaseHiddenAfter: 60_000,
   });
   socket.on('open', check);
   socket.on('message', ({ revision }) => {

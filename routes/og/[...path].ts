@@ -1,4 +1,4 @@
-import { defineHandler } from 'void';
+import { defineHandler, waitUntil } from 'void';
 import { readProfileSummary, readPublicBinder } from '../../db/profile';
 import { socialImage } from '../../src/server/social-image';
 import {
@@ -50,6 +50,6 @@ export const GET = defineHandler(async (c) => {
     return cached;
   }
   const image = await socialImage(preview, c.req.url, false);
-  c.executionCtx.waitUntil(cache.put(key, image.clone()));
+  waitUntil(cache.put(key, image.clone()));
   return image;
 });

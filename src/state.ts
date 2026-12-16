@@ -157,12 +157,14 @@ export type WorkspaceClient = ReturnType<typeof createWorkspaceClient>;
 export const WorkspaceView = view<EntityOf<WorkspaceClient, 'Workspace'>>()({
   counts: true,
   document: true,
-  id: true,
   loaded: true,
   loadedBinderIds: true,
   pending: true,
+});
+export const WorkspaceSyncView = view<EntityOf<WorkspaceClient, 'Workspace'>>()({
+  loadedBinderIds: true,
+  pending: true,
   revision: true,
-  serverDocument: true,
 });
 declare module '@nkzw/fate' {
   interface ClientRegistration {
