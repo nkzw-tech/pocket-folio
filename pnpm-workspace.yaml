@@ -22,9 +22,9 @@ minimumReleaseAgeExclude:
   - '@astryxdesign/cli@0.7.26'
   - '@astryxdesign/core@0.7.26'
   - '@astryxdesign/theme-neutral@0.7.26'
-  - '@cloudflare/workers-utils@0.65.0'
-  - '@nkzw/fate-indexeddb@2.9.0'
-  - '@nkzw/fate@2.9.0'
+  - '@cloudflare/workers-utils@0.65.0 || 0.66.0'
+  - '@nkzw/fate-indexeddb@3.0.0'
+  - '@nkzw/fate@3.0.0'
   - '@nkzw/fbtee-compiler@6.0.2'
   - '@nkzw/oxc-transform-fbtee-binding-darwin-arm64@6.0.2'
   - '@nkzw/oxc-transform-fbtee-binding-darwin-x64@6.0.2'
@@ -43,12 +43,12 @@ minimumReleaseAgeExclude:
   - '@tsrs/linux-x64-musl@7.1.0-rc.5'
   - '@tsrs/win32-arm64@7.1.0-rc.5'
   - '@tsrs/win32-x64@7.1.0-rc.5'
-  - '@void/deploy-cloudflare@1.17.0'
-  - '@void/deploy-core@1.17.0'
-  - '@void/edge@1.17.0'
-  - '@void/isr@1.17.0'
-  - '@void/platform@1.17.0'
-  - '@void/react@1.17.0'
+  - '@void/deploy-cloudflare@1.18.0'
+  - '@void/deploy-core@1.18.0'
+  - '@void/edge@1.18.0'
+  - '@void/isr@1.18.0'
+  - '@void/platform@1.18.0'
+  - '@void/react@1.18.0'
   - '@voidzero-dev/vite-plus-darwin-arm64@1.11.0'
   - '@voidzero-dev/vite-plus-darwin-x64@1.11.0'
   - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0'
@@ -59,11 +59,15 @@ minimumReleaseAgeExclude:
   - '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0'
   - fbtee@6.0.2
   - lucide-react@1.93.0
-  - miniflare@5.20261210.0
-  - react-fate@2.9.0
+  - miniflare@5.20261210.0 || 5.20261210.1
+  - react-fate@3.0.0
   - tsrs@7.1.0-rc.5
-  - void@1.17.0
+  - void@1.18.0
   - wrangler@4.174.0
+  - '@cloudflare/runtime-types@1.0.5'
+  - '@cloudflare/test-server@0.2.1'
+  - '@cloudflare/vite-plugin@2.1.1'
+  - '@cloudflare/workers-auth@0.20.2'
 
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
