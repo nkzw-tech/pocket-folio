@@ -11,6 +11,8 @@ import { SetCover } from '../../src/set-cover';
 import { SetSearch, setDataSource } from '../../src/set-search';
 import { useShareParam } from '../../src/share-url';
 
+export const clientProps = () => ({});
+
 function SetOwnershipCount({ set }: { set: (typeof sets)[number] }) {
   const { document } = useWorkspace();
   const owned = set.cards.filter(

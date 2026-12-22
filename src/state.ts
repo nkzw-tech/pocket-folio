@@ -1,4 +1,4 @@
-import { clientSchema, createClient, dataView, view, type EntityOf } from '@nkzw/fate';
+import { clientSchema, createClient, dataView, memo, view, type EntityOf } from '@nkzw/fate';
 import { createIndexedDBStorage } from '@nkzw/fate-indexeddb';
 import { createPersistence } from '@nkzw/fate/persistence';
 import { z } from 'zod';
@@ -38,6 +38,14 @@ const workspace = dataView<Workspace>('Workspace')({
   id: true,
   loaded: true,
   loadedBinderIds: true,
+  loadedIds: memo({
+    resolve: (_: Workspace, { loadedBinderIds }) => JSON.parse(loadedBinderIds) as Array<string>,
+    select: { loadedBinderIds: true },
+  }),
+  operations: memo({
+    resolve: (_: Workspace, { pending }) => JSON.parse(pending) as Array<Operation>,
+    select: { pending: true },
+  }),
   pending: true,
   revision: true,
   serverDocument: true,
@@ -158,12 +166,12 @@ export const WorkspaceView = view<EntityOf<WorkspaceClient, 'Workspace'>>()({
   counts: true,
   document: true,
   loaded: true,
-  loadedBinderIds: true,
-  pending: true,
+  loadedIds: true,
+  operations: true,
 });
 export const WorkspaceSyncView = view<EntityOf<WorkspaceClient, 'Workspace'>>()({
-  loadedBinderIds: true,
-  pending: true,
+  loadedIds: true,
+  operations: true,
   revision: true,
 });
 declare module '@nkzw/fate' {

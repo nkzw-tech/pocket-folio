@@ -93,20 +93,20 @@ async function request<T>(path: string, schema: z.ZodType<T>, options?: RequestI
 }
 export default function Settings() {
   const { user } = useShared<Shared>();
-  const { url } = useRouter();
-  const requestedTab = (
-    typeof window === 'undefined' ? url : new URL(window.location.href)
-  ).searchParams.get('tab');
-  const initialTab = requestedTab === 'api' || requestedTab === 'account' ? requestedTab : 'app';
-  const [tab, setTab] = useState(initialTab);
-  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([initialTab]));
+  const router = useRouter();
+  const requestedTab = router.query.get('tab');
+  const tab = requestedTab === 'api' || requestedTab === 'account' ? requestedTab : 'app';
+  const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([tab]));
   const selectTab = (value: string) => {
-    setTab(value);
     setVisited((previous) => new Set([...previous, value]));
-    // Keep tab changes local while preserving the selection across locale remounts.
-    const next = new URL(window.location.href);
-    next.searchParams.set('tab', value);
-    history.replaceState(history.state, '', next);
+    void router.visit(
+      {
+        pathname: '/settings',
+        query: (previous) => ({ ...previous, tab: value }),
+        queryDefaults: { tab: 'app' },
+      },
+      { replace: true, shallow: true },
+    );
   };
   return (
     <>

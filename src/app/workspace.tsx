@@ -26,7 +26,7 @@ import {
 import { workspaceAccountChanged, workspaceAccountHeader } from '../workspace-account';
 import { watchWorkspaceRevision } from '../workspace-revision';
 import { Loading } from './loading';
-import type { CollectionDocument, Command, Operation } from './model';
+import type { CollectionDocument, Command } from './model';
 import { SyncNotification } from './sync-notification';
 import {
   WorkspaceRevisionMismatch,
@@ -93,11 +93,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
   const { workspace } = useRequest({ workspace: { view: WorkspaceView } });
   const data = useView(WorkspaceView, workspace);
   const document = useMemo(() => JSON.parse(data.document) as CollectionDocument, [data.document]);
-  const pending = useMemo(() => JSON.parse(data.pending) as Array<Operation>, [data.pending]);
-  const loadedBinderIds = useMemo(
-    () => JSON.parse(data.loadedBinderIds) as Array<string>,
-    [data.loadedBinderIds],
-  );
+  const { loadedIds: loadedBinderIds, operations: pending } = data;
   const wantedIds = useRef(new Set<string>());
   const documentRef = useRef(document);
   const waiters = useRef(new Map<string, { promise: Promise<void>; resolve: () => void }>());
@@ -175,10 +171,9 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
           if (!mounted.current || paused.current) {
             return;
           }
-          const batch = (JSON.parse(current.pending) as Array<Operation>).slice(0, 50);
+          const batch = current.operations.slice(0, 50);
           const since = current.revision >= 0 ? current.revision : undefined;
-          const loaded = JSON.parse(current.loadedBinderIds) as Array<string>;
-          const loadedBinderIds = [...new Set([...loaded, ...wantedIds.current])];
+          const loadedBinderIds = [...new Set([...current.loadedIds, ...wantedIds.current])];
           const hydrateBinderIds = [...wantedIds.current];
           const query = new URLSearchParams({
             hydrate: hydrateBinderIds.join(','),
@@ -294,7 +289,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
       failures ? Math.min(30_000, 1000 * 2 ** Math.min(failures, 5)) : 60,
     );
     return () => window.clearTimeout(timer);
-  }, [data.loaded, pending.length, data.pending, failures, refresh]);
+  }, [data.loaded, pending, failures, refresh]);
   useEffect(() => {
     if (accountChanged) {
       return;
