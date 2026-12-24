@@ -30,13 +30,12 @@
   padding: 0;
   margin: 0;
   border: 2px solid #ffffff30;
-  border-radius: 16px;
-  corner-shape: squircle;
+  border-radius: var(--nkzw-radius);
   cursor: pointer;
 }
 .binder-color-swatches input:checked {
   outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .app-dialog .binder-custom-color {
   display: flex;

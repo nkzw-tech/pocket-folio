@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import process from 'node:process';
 import { chromium } from 'playwright';
 import { browserOptions } from './browser-options.mjs';
-import { controlValue } from './control-helpers.mjs';
 
 const base = 'http://127.0.0.1:5217';
 const browser = await chromium.launch({ ...browserOptions, headless: true });
@@ -62,7 +61,7 @@ try {
   const copy = page.getByRole('button', { exact: true, name: 'Copy link' });
   await copy.waitFor();
   await page.waitForFunction((button) => !button.disabled, await copy.elementHandle());
-  const shareUrl = await controlValue(page.getByLabel('Read-only link'));
+  const shareUrl = await page.getByLabel('Read-only link').inputValue();
   assert.equal(typeof JSON.parse((await changed).payload).revision, 'number');
   await shelf.getByText('Smoke binder', { exact: true }).first().waitFor();
   assert.deepEqual(liveRequests, []);

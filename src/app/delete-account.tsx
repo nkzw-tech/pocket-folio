@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Box, Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { useState } from 'react';
 import { text } from '../i18n/text';
 import { TextField } from '../ui/fields';
@@ -22,19 +22,17 @@ export function DeleteAccount() {
   };
   return (
     <>
-      <section className="settings-section">
+      <Box as="section" className="settings-section">
         <h2>{text('Delete account')}</h2>
         <p>
           {text(
             'Permanently delete your account, binders, and API keys. Export your collection first if you want to keep a copy.',
           )}
         </p>
-        <Button
-          label={text('Delete account')}
-          onClick={() => setOpen(true)}
-          variant="destructive"
-        />
-      </section>
+        <Button onClick={() => setOpen(true)} tone="danger">
+          {text('Delete account')}
+        </Button>
+      </Box>
       {open && (
         <Dialog close={close} title={text('Delete account')}>
           <FormStack
@@ -60,11 +58,11 @@ export function DeleteAccount() {
             </p>
             <TextField
               autoComplete="current-password"
-              hasAutoFocus
-              isDisabled={pending}
-              isRequired
+              autoFocus
+              disabled={pending}
               label={text('Current password')}
               onChange={setPassword}
+              required
               type="password"
               value={password}
             />
@@ -73,14 +71,13 @@ export function DeleteAccount() {
                 {error}
               </p>
             )}
-            <Stack direction="horizontal" gap={3} justify="end">
-              <Button isDisabled={pending} label={text('Cancel')} onClick={close} type="button" />
-              <Button
-                isDisabled={pending || !password}
-                label={pending ? text('Deleting…') : text('Delete account')}
-                type="submit"
-                variant="destructive"
-              />
+            <Stack end gap={12}>
+              <Button disabled={pending} onClick={close} type="button">
+                {text('Cancel')}
+              </Button>
+              <Button disabled={pending || !password} tone="danger" type="submit">
+                {text('Delete account')}
+              </Button>
             </Stack>
           </FormStack>
         </Dialog>

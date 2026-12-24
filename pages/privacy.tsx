@@ -1,4 +1,4 @@
-import { Stack } from '@astryxdesign/core/Stack';
+import Stack from '@nkzw/stack';
 import { text } from '../src/i18n/text';
 import '../src/app/privacy.css';
 const sections = [
@@ -50,21 +50,21 @@ const sections = [
 export default function Privacy() {
   return (
     <main className="shell privacy-page">
-      <Stack gap={8}>
+      <Stack gap={32} vertical>
         <h1>{text('Privacy policy')}</h1>
         {sections.map(([title, body]) => (
-          <Stack as="section" gap={3} key={title}>
+          <Stack as="section" gap={12} key={title} vertical>
             <h2>{text(title)}</h2>
             <p>{text(body)}</p>
             {title === 'External services' && (
-              <Stack direction="horizontal" gap={4} wrap="wrap">
+              <Stack gap={16} wrap>
                 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>
                 <a href="https://automattic.com/privacy/">Gravatar / Automattic</a>
               </Stack>
             )}
           </Stack>
         ))}
-        <Stack as="section" gap={3}>
+        <Stack as="section" gap={12} vertical>
           <h2>{text('Contact')}</h2>
           <a href="mailto:team@nakazawa.dev">team@nakazawa.dev</a>
           <a href="https://nakazawa.tech">Nakazawa Tech KK</a>

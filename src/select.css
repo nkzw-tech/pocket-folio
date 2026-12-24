@@ -1,7 +1,20 @@
 .select-field {
   min-width: 0;
   max-width: 100%;
+  position: relative;
 }
-.select-field .astryx-selector {
+.select-field .nkzw-select,
+.select-field select {
   width: 100%;
+}
+.select-field > svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.select-field:has(> svg) select {
+  padding-inline-start: 36px;
 }

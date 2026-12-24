@@ -1,4 +1,4 @@
-import { Typeahead, type TypeaheadProps } from '@nkzw/design/apollo';
+import { Typeahead, type TypeaheadProps } from '@nkzw/design';
 import { text } from './i18n/text';
 import './card-search.css';
 

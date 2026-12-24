@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@nkzw/design';
 import { Link } from '@void/react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { auth } from 'void/client';
@@ -43,43 +43,42 @@ export default function ResetPassword() {
     }
   }
   return (
-    <main className="auth-card">
+    <main className="auth-card nkzw-panel">
       <h1>{done ? text('Password updated') : text('Choose a new password')}</h1>
       {done ? (
         <>
           <p role="status">
             {text('Sign in with your new password. Your other sessions have been signed out.')}
           </p>
-          <Button href="/login" label={text('Sign in')} variant="primary" />
+          <Link className="nkzw-button" data-variant="primary" href="/login">
+            {text('Sign in')}
+          </Link>
         </>
       ) : invalid ? (
         <>
           <p role="alert">{text('This link has expired or has already been used.')}</p>
-          <Button
-            as={Link}
-            href="/forgot-password"
-            label={text('Request a new link')}
-            variant="primary"
-          />
+          <Link className="nkzw-button" data-variant="primary" href="/forgot-password">
+            {text('Request a new link')}
+          </Link>
         </>
       ) : (
         <FormStack onSubmit={submit}>
           <TextField
             autoComplete="new-password"
-            htmlName="password"
-            isRequired
             label={text('New password')}
             maxLength={128}
             minLength={10}
+            name="password"
+            required
             type="password"
           />
           <TextField
             autoComplete="new-password"
-            htmlName="confirm"
-            isRequired
             label={text('Confirm password')}
             maxLength={128}
             minLength={10}
+            name="confirm"
+            required
             type="password"
           />
           <p>{text('Use at least 10 characters.')}</p>
@@ -88,14 +87,8 @@ export default function ResetPassword() {
               {error}
             </p>
           )}
-          <Button
-            className="primary-button"
-            isDisabled={pending}
-            label={pending ? text('Saving…') : text('Save password')}
-            type="submit"
-            variant="primary"
-          >
-            {pending ? text('Saving…') : text('Save password')}
+          <Button className="primary-button" disabled={pending} type="submit" variant="primary">
+            {text('Save password')}
           </Button>
         </FormStack>
       )}

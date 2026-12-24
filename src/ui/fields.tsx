@@ -1,49 +1,40 @@
-import { CheckboxInput, type CheckboxInputProps } from '@astryxdesign/core/CheckboxInput';
-import { TextInput, type TextInputProps } from '@astryxdesign/core/TextInput';
-import { useState } from 'react';
+import { Checkbox as ApolloCheckbox, Field, TextField as ApolloTextField } from '@nkzw/design';
+import { useState, type ComponentProps } from 'react';
 
-// Astryx uses controlled fields. These wrappers also support initial values for
-// the app's native FormData submissions, without manufacturing DOM events.
 export function TextField({
-  defaultValue = '',
+  hideLabel,
+  label,
   onChange,
-  value,
   ...props
-}: Omit<TextInputProps, 'value'> & {
-  defaultValue?: string;
-  maxLength?: number;
-  minLength?: number;
-  value?: string;
+}: Omit<ComponentProps<'input'>, 'onChange'> & {
+  hideLabel?: boolean;
+  label: string;
+  onChange?: (value: string) => void;
 }) {
-  const [local, setLocal] = useState(defaultValue);
-  return (
-    <TextInput
-      {...props}
-      {...{ disabled: props.isDisabled, required: props.isRequired }}
-      onChange={(next, event) => {
-        setLocal(next);
-        onChange?.(next, event);
-      }}
-      value={value ?? local}
-    />
+  const input = {
+    ...props,
+    onChange: onChange
+      ? (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.value)
+      : undefined,
+  };
+  return hideLabel ? (
+    <ApolloTextField {...input} aria-label={label} />
+  ) : (
+    <Field id={props.id} label={label}>
+      {(control) => <ApolloTextField {...input} {...control} />}
+    </Field>
   );
 }
 
 export function Checkbox({
-  defaultValue = false,
+  checked,
+  defaultChecked = false,
   onChange,
-  value,
   ...props
-}: Omit<CheckboxInputProps, 'value'> & { defaultValue?: boolean; value?: boolean }) {
-  const [local, setLocal] = useState(defaultValue);
-  return (
-    <CheckboxInput
-      {...props}
-      onChange={(next, event) => {
-        setLocal(next);
-        onChange?.(next, event);
-      }}
-      value={value ?? local}
-    />
-  );
+}: Pick<ComponentProps<'input'>, 'checked' | 'defaultChecked' | 'disabled' | 'name'> & {
+  label: string;
+  onChange?: (checked: boolean) => void;
+}) {
+  const [local, setLocal] = useState(defaultChecked);
+  return <ApolloCheckbox {...props} checked={checked ?? local} onChange={onChange ?? setLocal} />;
 }

@@ -1,4 +1,4 @@
-import { Button, PageHeader } from '@nkzw/design/apollo';
+import { Button, PageHeader } from '@nkzw/design';
 import { BookOpen, Plus, ZoomIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { CardStatusControl } from './app/card-status';

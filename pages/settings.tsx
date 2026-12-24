@@ -1,7 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
-import { Tab, TabList } from '@astryxdesign/core/TabList';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import { Box, Button, Disclosure, Fieldset, PageHeader, Tabs } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { Link, useRouter, useShared } from '@void/react';
 import { useLocaleContext } from 'fbtee';
 import { RefreshCw } from 'lucide-react';
@@ -19,7 +17,7 @@ import { CardLanguagePicker } from '../src/i18n/card-language';
 import { LanguagePicker } from '../src/i18n/locale';
 import { text } from '../src/i18n/text';
 import { Select } from '../src/select';
-import { Checkbox } from '../src/ui/fields';
+import { Checkbox, TextField } from '../src/ui/fields';
 import { FormStack } from '../src/ui/form-stack';
 import '../src/app/settings.css';
 const jsonString = z.string().transform((source, context) => {
@@ -111,84 +109,69 @@ export default function Settings() {
   return (
     <>
       <main className="shell settings">
-        <div className="intro binder-intro">
-          <div className="intro-copy">
-            <h1>{text('Settings')}</h1>
-          </div>
-        </div>
-        <TabList
-          aria-label={text('Settings')}
-          className="settings-tabs"
-          hasDivider
+        <PageHeader divider={false} title={text('Settings')} />
+        <Tabs
+          items={[
+            {
+              content: (
+                <>
+                  <Box as="section" className="settings-section">
+                    <h2>{text('Language')}</h2>
+                    <Stack className="settings-fields language-settings" gap={32} wrap>
+                      <LanguagePicker />
+                      <CardLanguagePicker />
+                    </Stack>
+                  </Box>
+                  <BinderAppearance />
+                </>
+              ),
+              label: text('App'),
+              value: 'app',
+            },
+            {
+              content: (
+                <>
+                  {(tab === 'account' || visited.has('account')) &&
+                    (user ? (
+                      <>
+                        <AccountSecurity user={user} />
+                        <CollectionData />
+                        <DeleteAccount />
+                      </>
+                    ) : (
+                      <Box as="section" className="settings-section">
+                        <Link href="/login">{text('Sign in')}</Link>
+                      </Box>
+                    ))}
+                </>
+              ),
+              label: text('Account'),
+              value: 'account',
+            },
+            {
+              content: (
+                <>
+                  {(tab === 'api' || visited.has('api')) &&
+                    (user ? (
+                      <APISettings
+                        verified={user.emailVerified}
+                        verifyEmail={() => selectTab('account')}
+                      />
+                    ) : (
+                      <Box as="section" className="settings-section">
+                        <Link href="/login">{text('Sign in to manage API keys')}</Link>
+                      </Box>
+                    ))}
+                </>
+              ),
+              label: text('API'),
+              value: 'api',
+            },
+          ]}
+          label={text('Settings')}
           onChange={selectTab}
-          role="tablist"
           value={tab}
-        >
-          {(['App', 'Account', 'API'] as const).map((label) => (
-            <Tab
-              id={`settings-tab-${label.toLowerCase()}`}
-              key={label}
-              label={text(label)}
-              panelId={`settings-panel-${label.toLowerCase()}`}
-              value={label.toLowerCase()}
-            />
-          ))}
-        </TabList>
-        <div
-          aria-labelledby="settings-tab-app"
-          hidden={tab !== 'app'}
-          id="settings-panel-app"
-          role="tabpanel"
-        >
-          <section className="settings-section">
-            <h2>{text('Language')}</h2>
-            <Stack
-              align="stretch"
-              className="settings-fields language-settings"
-              direction="horizontal"
-              gap={8}
-              wrap="wrap"
-            >
-              <LanguagePicker />
-              <CardLanguagePicker />
-            </Stack>
-          </section>
-          <BinderAppearance />
-        </div>
-        <div
-          aria-labelledby="settings-tab-account"
-          hidden={tab !== 'account'}
-          id="settings-panel-account"
-          role="tabpanel"
-        >
-          {visited.has('account') &&
-            (user ? (
-              <>
-                <AccountSecurity user={user} />
-                <CollectionData />
-                <DeleteAccount />
-              </>
-            ) : (
-              <section className="settings-section">
-                <Link href="/login">{text('Sign in')}</Link>
-              </section>
-            ))}
-        </div>
-        <div
-          aria-labelledby="settings-tab-api"
-          hidden={tab !== 'api'}
-          id="settings-panel-api"
-          role="tabpanel"
-        >
-          {visited.has('api') &&
-            (user ? (
-              <APISettings verified={user.emailVerified} verifyEmail={() => selectTab('account')} />
-            ) : (
-              <section className="settings-section">
-                <Link href="/login">{text('Sign in to manage API keys')}</Link>
-              </section>
-            ))}
-        </div>
+        />
       </main>
     </>
   );
@@ -250,51 +233,43 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
   return (
     <>
       <AgentSetup />
-      <section className="settings-section">
+      <Box as="section" className="settings-section">
         <h2>{text('API keys')}</h2>
         <p>{text('Let an agent update your binders with only the access you choose.')}</p>
         {!verified && (
-          <Stack align="start" gap={4}>
+          <Stack alignStart gap={16} vertical>
             <p>{text('Verify your email before creating or using API keys.')}</p>
-            <Button label={text('Verify your email')} onClick={verifyEmail} />
+            <Button onClick={verifyEmail}>{text('Verify your email')}</Button>
           </Stack>
         )}
         {verified && (
           <FormStack
             className="key-form"
-
             onSubmit={(e) => {
               e.preventDefault();
               void create();
             }}
           >
-            <TextInput
+            <TextField
               label={text('Key name')}
               onChange={setName}
               placeholder={text('My card assistant')}
               value={name}
             />
-            <fieldset>
-              <legend>{text('Permissions')}</legend>
+            <Fieldset legend={text('Permissions')}>
               {permissions.map(([scope, label]) => (
                 <Checkbox
-                  isDisabled={scope === 'collection:read'}
+                  checked={scopes.includes(scope)}
+                  disabled={scope === 'collection:read'}
                   key={scope}
                   label={text(label)}
                   onChange={(checked) =>
                     setScopes(checked ? [...scopes, scope] : scopes.filter((s) => s !== scope))
                   }
-                  value={scopes.includes(scope)}
                 />
               ))}
-            </fieldset>
-            <Stack
-              align="center"
-              className="settings-fields"
-              direction="horizontal"
-              gap={4}
-              wrap="wrap"
-            >
+            </Fieldset>
+            <Stack alignCenter className="settings-fields" gap={16} wrap>
               <Select
                 label={text('Binder access')}
                 onChange={(e) => setBinderId(e)}
@@ -323,11 +298,12 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
             </p>
             <Button
               className="create-api-key"
-              isDisabled={busy || !name.trim()}
-              label={text('Create API key')}
+              disabled={busy || !name.trim()}
               type="submit"
               variant="primary"
-            />
+            >
+              {text('Create API key')}
+            </Button>
           </FormStack>
         )}
         {secret && (
@@ -338,16 +314,9 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
                 'This is the only time the full key is shown. Enter it in the CLI’s hidden prompt; don’t paste it into a chat or commit it.',
               )}
             </p>
-            <TextInput isReadOnly label={text('New API key')} value={secret} />
-            <Stack
-              align="center"
-              className="settings-fields"
-              direction="horizontal"
-              gap={4}
-              wrap="wrap"
-            >
+            <TextField label={text('New API key')} readOnly value={secret} />
+            <Stack alignCenter className="settings-fields" gap={16} wrap>
               <Button
-                label={copied ? text('Copied') : text('Copy key')}
                 onClick={() => {
                   void navigator.clipboard
                     .writeText(secret)
@@ -356,8 +325,10 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
                       setError(text('Could not copy. Select the key and copy it manually.')),
                     );
                 }}
-              />
-              <Button label={text('Done')} onClick={() => setSecret('')} />
+              >
+                {copied ? text('Copied') : text('Copy key')}
+              </Button>
+              <Button onClick={() => setSecret('')}>{text('Done')}</Button>
             </Stack>
           </div>
         )}
@@ -392,7 +363,6 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
               </div>
               {!key.revokedAt && (
                 <Button
-                  label={text('Revoke')}
                   onClick={() => {
                     void request('/api/settings/keys', revokedKey, {
                       body: JSON.stringify({ id: key.id }),
@@ -405,28 +375,24 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
                         ),
                       );
                   }}
-                  size="sm"
-                  variant="destructive"
-                />
+                  size="small"
+                  tone="danger"
+                >
+                  {text('Revoke')}
+                </Button>
               )}
             </article>
           ))}
         </div>
         {!keys.length && <p>{text('No API keys yet.')}</p>}
-      </section>
-      <section className="settings-section">
-        <Stack
-          align="center"
-          className="activity-heading"
-          direction="horizontal"
-          gap={4}
-          wrap="wrap"
-        >
+      </Box>
+      <Box as="section" className="settings-section">
+        <Stack alignCenter className="activity-heading" gap={16} wrap>
           <h2>{text('Agent activity')}</h2>
           <Button
+            aria-label={text('Refresh')}
             icon={<RefreshCw aria-hidden="true" size={16} />}
-            isIconOnly
-            label={text('Refresh')}
+            iconOnly
             onClick={() => {
               void Promise.resolve()
                 .then(refresh)
@@ -436,22 +402,27 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
                   ),
                 );
             }}
-            size="sm"
+            size="small"
           />
         </Stack>
         {!activity.length && <p>{text('No agent changes yet.')}</p>}
         {activity.map((entry) => {
           const { changes } = entry;
           return (
-            <details className="activity-row" key={entry.id}>
-              <summary>
-                {entry.keyName} · {new Date(entry.createdAt).toLocaleString(locale)}
-                <small>
-                  {changes.ownership.length} {text('card changes ·')} {changes.binders.length}{' '}
-                  {text('binder changes')}
-                  {changes.profile && ` · ${text('Profile sharing updated')}`}
-                </small>
-              </summary>
+            <Disclosure
+              className="activity-row"
+              key={entry.id}
+              title={
+                <span>
+                  {entry.keyName} · {new Date(entry.createdAt).toLocaleString(locale)}
+                  <small>
+                    {changes.ownership.length} {text('card changes ·')} {changes.binders.length}{' '}
+                    {text('binder changes')}
+                    {changes.profile && ` · ${text('Profile sharing updated')}`}
+                  </small>
+                </span>
+              }
+            >
               <ul>
                 {changes.ownership.map((change) => (
                   <li key={change.printing}>
@@ -468,10 +439,10 @@ function APISettings({ verified, verifyEmail }: { verified: boolean; verifyEmail
                   </li>
                 ))}
               </ul>
-            </details>
+            </Disclosure>
           );
         })}
-      </section>
+      </Box>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@nkzw/design';
 import { useRouter } from '@void/react';
 import {
   createContext,
@@ -387,7 +387,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
     return (
       <main className="shell empty">
         <p role="alert">{error}</p>
-        <Button label={text('Reload')} onClick={() => window.location.reload()} type="button">
+        <Button onClick={() => window.location.reload()} type="button">
           {text('Reload')}
         </Button>
       </main>
@@ -426,11 +426,7 @@ function ConnectedWorkspace({ children, userId }: { children: ReactNode; userId:
           return (
             <main className="shell workspace-retry">
               <small role="status">{failureDetail}</small>
-              <Button
-                label={text('Retry')}
-                onClick={() => void refresh().then(resetErrorBoundary)}
-                type="button"
-              >
+              <Button onClick={() => void refresh().then(resetErrorBoundary)} type="button">
                 {text('Retry')}
               </Button>
             </main>

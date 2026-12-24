@@ -337,7 +337,6 @@ progress::-moz-progress-bar {
 }
 .collection-nav,
 .shopping-notes details,
-.segments,
 .seller-toolbar,
 .empty {
   background: var(--surface);
@@ -450,18 +449,14 @@ progress::-moz-progress-bar {
   gap: 12px;
   margin-bottom: 16px;
 }
-.segments {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
+.ownership-filter {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
-.segments button {
+.ownership-filter .nkzw-button {
+  flex: none;
   white-space: nowrap;
-}
-.segments [aria-pressed='true'] {
-  background: #303036;
-  color: var(--text);
 }
 .seller-toolbar {
   display: flex;
@@ -817,37 +812,11 @@ progress::-moz-progress-bar {
   align-items: center;
   gap: 8px;
 }
-.card-preview {
-  border: 1px solid var(--border);
-  border-radius: 40px;
-  corner-shape: squircle;
+.card-preview .preview-content {
   padding: 0;
-  margin: auto;
-  color: var(--text);
-  max-width: calc(100% - 32px);
-  width: min(390px, 100%);
-  max-height: calc(100% - 32px);
-  background: var(--surface);
-  box-shadow: 0 22px 70px #00000038;
 }
-.card-preview::backdrop {
-  background: #09090d99;
-  backdrop-filter: blur(6px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .card-preview[open] {
-    animation: card-preview-in 130ms ease-out;
-  }
-}
-@keyframes card-preview-in {
-  from {
-    opacity: 0.7;
-    scale: 0.975;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
+.card-preview .nkzw-dialog-header .preview-title {
+  font-size: 22px;
 }
 .preview-content {
   position: relative;
@@ -872,15 +841,6 @@ progress::-moz-progress-bar {
 }
 .preview-content .scan-source {
   margin-top: 4px;
-}
-.icon-button {
-  position: absolute;
-  z-index: 1;
-  right: 12px;
-  top: 12px;
-  display: grid;
-  place-items: center;
-  width: 32px;
 }
 .loading-text {
   color: var(--muted);
@@ -1235,7 +1195,7 @@ progress::-moz-progress-bar {
 }
 
 .binder-card-preview {
-  width: min(870px, 100%);
+  width: min(870px, 100% - 24px);
 }
 .binder-card-preview .preview-content {
   display: grid;
@@ -1243,6 +1203,11 @@ progress::-moz-progress-bar {
   gap: 12px 24px;
   padding: 24px;
   text-align: left;
+}
+.card-preview.binder-card-preview .preview-content {
+  grid-template-areas: 'scan details';
+  grid-template-rows: auto;
+  padding: 0;
 }
 .preview-card {
   grid-area: scan;
@@ -1536,9 +1501,6 @@ progress::-moz-progress-bar {
   }
 }
 @media (max-width: 680px) {
-  .card-preview {
-    border-radius: 32px;
-  }
   .binder-card-preview .preview-content {
     grid-template: 'scan' auto 'title' auto 'details' auto / minmax(0, 1fr);
     align-items: center;
@@ -1547,6 +1509,12 @@ progress::-moz-progress-bar {
   }
   .binder-card-preview:has(.preview-card) .preview-content {
     grid-template-areas: 'scan' 'title' 'actions' 'details';
+  }
+  .card-preview.binder-card-preview .preview-content {
+    grid-template-areas: 'scan' 'details';
+  }
+  .card-preview.binder-card-preview:has(.preview-card) .preview-content {
+    grid-template-areas: 'scan' 'actions' 'details';
   }
   .preview-card {
     display: contents;
@@ -1614,13 +1582,8 @@ progress::-moz-progress-bar {
     gap: 8px;
     margin-bottom: 12px;
   }
-  .segments {
-    width: 100%;
-    gap: 0;
-    padding: 4px;
-  }
-  .segments button {
-    flex: 1;
+  .ownership-filter .nkzw-button {
+    flex-grow: 1;
   }
   .card-row {
     grid-template-columns: 79px minmax(0, 1fr);
@@ -1701,10 +1664,6 @@ progress::-moz-progress-bar {
   color: var(--muted);
   font-size: 13px;
 }
-.binder-layout-bar .segments button {
-  display: inline-flex;
-  align-items: center;
-}
 
 /* Search results float above the binder without changing the toolbar height. */
 .toolbar.binder-toolbar-book {
@@ -1720,7 +1679,7 @@ progress::-moz-progress-bar {
   .toolbar.binder-toolbar-book {
     grid-template-columns: minmax(0, 1fr);
   }
-  .binder-toolbar-book > .segments {
+  .binder-toolbar-book > .ownership-filter {
     justify-self: end;
   }
 }
@@ -1781,9 +1740,6 @@ progress::-moz-progress-bar {
   gap: 12px;
   height: 48px;
   margin-block: -8px var(--nkzw-space-24);
-}
-.catalog-secondary-toolbar .segments {
-  margin-left: auto;
 }
 .catalog-ownership-control {
   display: flex;
@@ -2059,10 +2015,6 @@ progress::-moz-progress-bar {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-end;
-  }
-  .catalog-secondary-toolbar .segments {
-    margin-left: 0;
-    min-height: 44px;
   }
   .catalog-secondary-toolbar .primary-button {
     align-self: flex-start;

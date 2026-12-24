@@ -1,16 +1,12 @@
-import { FormLayout, type FormLayoutProps } from '@astryxdesign/core/FormLayout';
+import Stack from '@nkzw/stack';
 import type { ComponentProps } from 'react';
 
-export function FormStack({
-  children,
-  defaultOptionality,
-  ...props
-}: ComponentProps<'form'> & Pick<FormLayoutProps, 'defaultOptionality'>) {
+export function FormStack({ children, ...props }: ComponentProps<'form'>) {
   return (
     <form {...props}>
-      <FormLayout className="form-fields" defaultOptionality={defaultOptionality}>
+      <Stack className="form-fields" gap={16} vertical>
         {children}
-      </FormLayout>
+      </Stack>
     </form>
   );
 }

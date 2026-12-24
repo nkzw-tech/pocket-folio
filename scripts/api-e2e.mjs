@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { chromium } from 'playwright';
 import { browserOptions } from './browser-options.mjs';
-import { controlValue, selectOption } from './control-helpers.mjs';
 import { verifyLocalEmail } from './verification-helpers.mjs';
 const base = 'http://127.0.0.1:5217';
 const browser = await chromium.launch({
@@ -357,7 +356,7 @@ try {
   assert.equal((await guest.request.get(base + '/agent/private')).status(), 404);
   await guide.goto(base + '/agents');
   await guide.getByRole('heading', { exact: true, name: 'Connect your agent' }).waitFor();
-  await selectOption(guide.getByRole('combobox', { exact: true, name: 'Agent' }), 'claude');
+  await guide.getByRole('combobox', { exact: true, name: 'Agent' }).selectOption('claude');
   await guide.getByRole('button', { exact: true, name: 'Copy skill command' }).click();
   assert.equal(
     await guide.evaluate(() => globalThis.navigator.clipboard.readText()),
@@ -387,7 +386,7 @@ try {
   await page.getByRole('button', { exact: true, name: 'Create API key' }).click();
   const secretInput = page.getByRole('textbox', { exact: true, name: 'New API key' });
   await secretInput.waitFor();
-  const browserKey = await controlValue(secretInput);
+  const browserKey = await secretInput.inputValue();
   await owner.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   await page.getByRole('button', { exact: true, name: 'Copy example request' }).click();
   const example = await page.evaluate(() => globalThis.navigator.clipboard.readText());
@@ -402,9 +401,9 @@ try {
   assert.equal((await call('collection', undefined, browserKey)).status, 401);
   await page.screenshot({ fullPage: true, path: '/tmp/pkmn-settings.png' });
   await page.getByRole('tab', { exact: true, name: 'App' }).click();
-  await selectOption(page.getByRole('combobox', { name: 'Interface language' }), 'de-DE');
+  await page.getByRole('combobox', { name: 'Interface language' }).selectOption('de-DE');
   await page.getByRole('heading', { exact: true, name: 'Einstellungen' }).waitFor();
-  await selectOption(page.getByRole('combobox', { name: 'Sprache der Oberfläche' }), 'ja-JP');
+  await page.getByRole('combobox', { name: 'Sprache der Oberfläche' }).selectOption('ja-JP');
   await page.getByRole('heading', { exact: true, name: '設定' }).waitFor();
   await page
     .getByRole('navigation')

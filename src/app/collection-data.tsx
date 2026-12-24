@@ -1,15 +1,14 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
-import { Download, Upload } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { Box, Button, FileUpload } from '@nkzw/design';
+import Stack from '@nkzw/stack';
+import { Download } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { text } from '../i18n/text';
 import { applyCommand, documentSchema, type CollectionDocument } from './model';
 import { useWorkspace } from './workspace';
 
 export function CollectionData() {
   const { completeDocument, dispatch, document } = useWorkspace();
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [selection, setSelection] = useState<{ document: CollectionDocument; name: string }>();
+  const [selection, setSelection] = useState<{ document: CollectionDocument; file: File }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -85,7 +84,7 @@ export function CollectionData() {
       if (JSON.stringify(result.data).length > 8_000_000) {
         throw new Error(text('The combined collection is too large to import.'));
       }
-      setSelection({ document: result.data, name: file.name });
+      setSelection({ document: result.data, file });
     } catch (error_) {
       setError(error_ instanceof Error ? error_.message : text('Could not read this file.'));
     } finally {
@@ -111,36 +110,35 @@ export function CollectionData() {
     }
   };
   return (
-    <section aria-labelledby="collection-data-title" className="settings-section collection-data">
+    <Box
+      aria-labelledby="collection-data-title"
+      as="section"
+      className="settings-section collection-data"
+    >
       <h2 id="collection-data-title">{text('Collection data')}</h2>
       <p>{text('Move your binders and card statuses between Pocket Folio installations.')}</p>
-      <Stack align="center" className="settings-fields" direction="horizontal" gap={4} wrap="wrap">
-        <Button
-          icon={<Download aria-hidden="true" size={16} />}
-          label={text('Export collection')}
-          onClick={download}
-        />
-        <Button
-          icon={<Upload aria-hidden="true" size={16} />}
-          isDisabled={busy}
+      <Stack alignCenter className="settings-fields" gap={16} wrap>
+        <Button action={download} icon={<Download aria-hidden size={16} />}>
+          {text('Export collection')}
+        </Button>
+        <FileUpload
+          accept=".json,application/json"
+          chooseLabel={text('Choose collection file')}
+          disabled={busy}
           label={text('Import collection')}
-          onClick={() => fileInput.current?.click()}
+          onChange={(file) => {
+            if (file) {
+              void read(file);
+            } else {
+              setSelection(undefined);
+              setError('');
+            }
+          }}
+          removeLabel={text('Cancel')}
+          replaceLabel={text('Replace')}
+          value={selection?.file ?? null}
         />
       </Stack>
-      <input
-        accept=".json,application/json"
-        aria-label={text('Choose collection file')}
-        hidden
-        onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
-          event.currentTarget.value = '';
-          if (file) {
-            void read(file);
-          }
-        }}
-        ref={fileInput}
-        type="file"
-      />
       {selection && preview && (
         <div
           aria-label={text('Import preview')}
@@ -148,7 +146,6 @@ export function CollectionData() {
           role="region"
         >
           <h3>{text('Import preview')}</h3>
-          <p className="collection-file-name">{selection.name}</p>
           {preview.error ? (
             <p role="alert">{preview.error}</p>
           ) : (
@@ -184,33 +181,29 @@ export function CollectionData() {
               )}
             </>
           )}
-          <Stack
-            align="center"
-            className="settings-fields"
-            direction="horizontal"
-            gap={4}
-            wrap="wrap"
-          >
+          <Stack alignCenter className="settings-fields" gap={16} wrap>
             <Button
-              isDisabled={busy}
-              label={text('Cancel')}
+              disabled={busy}
               onClick={() => {
                 setSelection(undefined);
                 setError('');
               }}
-            />
+            >
+              {text('Cancel')}
+            </Button>
             <Button
               className="collection-import-confirm"
-              isDisabled={busy || !!preview.error || !(preview.added || preview.statuses)}
-              label={text('Confirm import')}
+              disabled={busy || !!preview.error || !(preview.added || preview.statuses)}
               onClick={() => void importCollection()}
               variant="primary"
-            />
+            >
+              {text('Confirm import')}
+            </Button>
           </Stack>
         </div>
       )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
-    </section>
+    </Box>
   );
 }

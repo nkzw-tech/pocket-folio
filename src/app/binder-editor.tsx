@@ -1,6 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
-import { Switch } from '@astryxdesign/core/Switch';
+import { Button, PageHeader, SegmentedControl, Switch } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { Link } from '@void/react';
 import { Check, LayoutGrid, BookOpen, Plus, Settings2, Share2, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, use } from 'react';
@@ -225,49 +224,67 @@ export function BinderView({
   const previewPrinting = preview?.printingId ? splitPrinting(preview.printingId) : undefined;
   return (
     <main className="shell binder-editor">
-      <div className="intro binder-intro editor-heading">
-        <div>
-          <h1>{binder.name}</h1>
-          <span className="muted">
-            {occupied.filter((card) => owned.has(card.printingId)).length} / {occupied.length}{' '}
-            {text('owned')}
-            {occupied.some((card) => purchased.has(card.printingId)) &&
-              ` · ${occupied.filter((card) => purchased.has(card.printingId)).length} ${text('Purchased')}`}
-          </span>
-        </div>
-        <Stack align="center" className="editor-actions" direction="horizontal" gap={4} wrap="wrap">
-          {dispatch && (
-            <>
-              <Button
-                aria-label={text('Binder settings')}
-                className="control-icon"
-                label={text('Binder settings')}
-                onClick={() => setSettings(true)}
-                type="button"
-              >
-                <Settings2 size={17} />
-              </Button>
-              <Button label={text('Share')} onClick={() => setSharing(true)} type="button">
-                <Share2 size={16} />
-                {text('Share')}
-              </Button>
-            </>
-          )}
-          <div aria-label={text('Collection layout')} className="segments" role="group">
-            {(['book', 'grid'] as const).map((value) => (
-              <Button
-                aria-pressed={layout === value}
-                key={value}
-                label={value === 'book' ? text('Binder') : text('Grid')}
-                onClick={() => setLayout(value)}
-                type="button"
-              >
-                {value === 'book' ? <BookOpen size={16} /> : <LayoutGrid size={16} />}
-                {value === 'book' ? text('Binder') : text('Grid')}
-              </Button>
-            ))}
-          </div>
-        </Stack>
+      <div className="editor-heading">
+        <PageHeader
+          actions={
+            <Stack alignCenter className="editor-actions" gap={16} wrap>
+              {dispatch && (
+                <>
+                  <Button
+                    aria-label={text('Binder settings')}
+                    className="control-icon"
+                    icon={<Settings2 size={17} />}
+                    iconOnly
+                    onClick={() => setSettings(true)}
+                    type="button"
+                  />
+                  <Button
+                    icon={<Share2 size={16} />}
+                    onClick={() => setSharing(true)}
+                    type="button"
+                  >
+                    {text('Share')}
+                  </Button>
+                </>
+              )}
+              <SegmentedControl
+                label={text('Collection layout')}
+                onChange={setLayout}
+                options={[
+                  {
+                    label: (
+                      <>
+                        <BookOpen size={16} />
+                        {text('Binder')}
+                      </>
+                    ),
+                    value: 'book',
+                  },
+                  {
+                    label: (
+                      <>
+                        <LayoutGrid size={16} />
+                        {text('Grid')}
+                      </>
+                    ),
+                    value: 'grid',
+                  },
+                ]}
+                value={layout}
+              />
+            </Stack>
+          }
+          description={
+            <span className="muted">
+              {occupied.filter((card) => owned.has(card.printingId)).length} / {occupied.length}{' '}
+              {text('owned')}
+              {occupied.some((card) => purchased.has(card.printingId)) &&
+                ` · ${occupied.filter((card) => purchased.has(card.printingId)).length} ${text('Purchased')}`}
+            </span>
+          }
+          divider={false}
+          title={binder.name}
+        />
       </div>
       {error && (
         <p className="form-error" role="alert">
@@ -280,19 +297,16 @@ export function BinderView({
         ) : (
           <CardSearch cards={eligible} onChange={setSearch} onSelect={setPreview} value={search} />
         )}
-        <div className="segments">
-          {['all', 'missing', 'wishlist', 'purchased', 'owned'].map((value) => (
-            <Button
-              aria-pressed={filter === value}
-              key={value}
-              label={text(value[0].toUpperCase() + value.slice(1))}
-              onClick={() => setFilter(value)}
-              type="button"
-            >
-              {text(value[0].toUpperCase() + value.slice(1))}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          className="ownership-filter"
+          label={text('Filter by ownership')}
+          onChange={setFilter}
+          options={['all', 'missing', 'wishlist', 'purchased', 'owned'].map((value) => ({
+            label: text(value[0].toUpperCase() + value.slice(1)),
+            value,
+          }))}
+          value={filter}
+        />
         {layout === 'grid' && pageActions}
       </div>
       {layout === 'book' ? (
@@ -386,16 +400,10 @@ export function BinderView({
         </ol>
       )}
       {dispatch && (
-        <Stack
-          align="center"
-          className="binder-bottom-actions"
-          direction="horizontal"
-          gap={4}
-          wrap="wrap"
-        >
+        <Stack alignCenter className="binder-bottom-actions" gap={16} wrap>
           <Button
-            isDisabled={!matches.some((card) => !owned.has(card.printingId))}
-            label={text('Mark all as owned')}
+            disabled={!matches.some((card) => !owned.has(card.printingId))}
+            icon={<Check size={17} />}
             onClick={() =>
               void run({
                 owned: true,
@@ -405,7 +413,6 @@ export function BinderView({
             }
             type="button"
           >
-            <Check size={17} />
             {text('Mark all as owned')}
           </Button>
         </Stack>
@@ -413,7 +420,7 @@ export function BinderView({
       {preview && (
         <CardPreview
           actions={
-            <Stack className="card-management" gap={3}>
+            <Stack className="card-management" gap={12} vertical>
               <span>
                 {previewPrinting && editionLabel(previewPrinting.edition)} ·{' '}
                 {languageName(preview.language)}
@@ -439,15 +446,8 @@ export function BinderView({
                     }}
                     slots={binder.slots}
                   />
-                  <Stack
-                    align="center"
-                    className="card-management-buttons"
-                    direction="horizontal"
-                    gap={4}
-                    wrap="wrap"
-                  >
+                  <Stack alignCenter className="card-management-buttons" gap={16} wrap>
                     <Button
-                      label={text('Replace')}
                       onClick={() => {
                         setSlot(preview.slotIndex);
                         setPreview(undefined);
@@ -457,7 +457,7 @@ export function BinderView({
                       {text('Replace')}
                     </Button>
                     <Button
-                      label={text('Remove from binder')}
+                      icon={<Trash2 size={14} />}
                       onClick={() =>
                         void run({
                           binderId: binder.id,
@@ -470,7 +470,6 @@ export function BinderView({
                       }
                       type="button"
                     >
-                      <Trash2 size={14} />
                       {text('Remove from binder')}
                     </Button>
                   </Stack>
@@ -522,28 +521,28 @@ export function BinderView({
             )}
           </p>
           <Switch
+            checked={shareExpanded}
             label={text('Open expanded view')}
             onChange={(value) => {
               setShareExpanded(value);
               setCopied(false);
             }}
-            value={shareExpanded}
           />
           <TextField
-            isReadOnly
             label={text('Read-only link')}
             onFocus={(event) => {
               if (event.target.tagName === 'INPUT') {
                 (event.target as HTMLInputElement).select();
               }
             }}
+            readOnly
             value={shareUrl}
           />
-          <Stack className="binder-share-actions" direction="horizontal" gap={3}>
+          <Stack className="binder-share-actions" gap={12}>
             <Button
+              aria-label={text(!shareUrl ? 'Create share link' : copied ? 'Copied' : 'Copy link')}
               className="primary-button"
-              isDisabled={savingShare || pending > 0}
-              label={text(!shareUrl ? 'Create share link' : copied ? 'Copied' : 'Copy link')}
+              disabled={savingShare || pending > 0}
               onClick={async () => {
                 if (shareUrl) {
                   try {
@@ -586,8 +585,7 @@ export function BinderView({
             </Button>
             <Button
               className="text-button"
-              isDisabled={!shareUrl || savingShare || pending > 0}
-              label={text('Stop sharing')}
+              disabled={!shareUrl || savingShare || pending > 0}
               onClick={async () => {
                 setSavingShare(true);
                 setCopied(false);
@@ -600,7 +598,7 @@ export function BinderView({
                 }
               }}
               type="button"
-              variant="ghost"
+              variant="quiet"
             >
               {text('Stop sharing')}
             </Button>
@@ -625,7 +623,7 @@ function BinderSettings({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   return (
-    <Dialog className="binder-settings-dialog" close={close} title="Binder settings" wide>
+    <Dialog className="binder-settings-dialog" close={close} title={text('Binder settings')} wide>
       <FormStack
         className="binder-settings-form"
         onSubmit={async (event) => {
@@ -654,19 +652,19 @@ function BinderSettings({
         }}
       >
         <div className="binder-settings-fields">
-          <Stack direction="vertical" gap={4}>
+          <Stack gap={16} vertical>
             <TextField
               defaultValue={binder.name}
-              htmlName="name"
-              isRequired
               label={text('Name')}
               maxLength={80}
+              name="name"
+              required
             />
             {preset && (
               <Checkbox
-                defaultValue={Boolean(binder.coverSetId)}
-                htmlName="setCover"
+                defaultChecked={Boolean(binder.coverSetId)}
                 label={text('Use set artwork for cover')}
+                name="setCover"
               />
             )}
 
@@ -683,15 +681,15 @@ function BinderSettings({
             </Select>
 
             <Checkbox
-              defaultValue={binder.doubleSided}
-              htmlName="doubleSided"
+              defaultChecked={binder.doubleSided}
               label={text('Cards on both sides')}
+              name="doubleSided"
             />
             <p className="muted">
               {text('Card order and empty pockets stay in place when changing layout.')}
             </p>
           </Stack>
-          <Stack direction="vertical" gap={4}>
+          <Stack gap={16} vertical>
             <h3>{text('Appearance')}</h3>
             <BinderColorPicker value={binder.color} />
             <PocketOpeningPicker value={binder.pocketOpening} />
@@ -702,27 +700,20 @@ function BinderSettings({
         <footer className="binder-settings-footer">
           <Button
             className="danger-button"
-            isDisabled={pending}
-            label={text('Delete binder')}
+            disabled={pending}
             onClick={async () => {
               if (confirm(`Delete “${binder.name}”? Your card ownership will be kept.`)) {
                 await save({ binderId: binder.id, type: 'binder.delete' });
                 location.assign('/');
               }
             }}
+            tone="danger"
             type="button"
-            variant="destructive"
           >
             <Trash2 aria-hidden="true" size={16} />
             {text('Delete binder')}
           </Button>
-          <Button
-            className="primary-button"
-            isDisabled={pending}
-            label={text('Save settings')}
-            type="submit"
-            variant="primary"
-          >
+          <Button className="primary-button" disabled={pending} type="submit" variant="primary">
             {text('Save settings')}
           </Button>
         </footer>
@@ -785,7 +776,7 @@ function CardPicker({
   return (
     <Dialog
       close={close}
-      title="Choose a card"
+      title={text('Find a card')}
       toolbar={
         <div className="picker-toolbar">
           <CardSearch

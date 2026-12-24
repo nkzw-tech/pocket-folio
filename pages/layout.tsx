@@ -1,8 +1,5 @@
-import { Stack } from '@astryxdesign/core/Stack';
-import { Theme } from '@astryxdesign/core/theme';
-import { Button } from '@nkzw/design/apollo';
-import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/theme.css';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import '../src/ui/controls.css';
 import { Link, useRouter, useShared } from '@void/react';
 import { lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react';
@@ -13,7 +10,6 @@ import { Footer } from '../src/app/footer';
 import { Loading } from '../src/app/loading';
 import { RouteSurface } from '../src/app/route-surface';
 import type { Shared, SessionUser } from '../src/app/workspace';
-import { pocketFolioTheme } from '../src/ui/theme';
 const AccountWorkspace = lazy(async () => ({
   default: (await import('../src/app/workspace')).AccountWorkspace,
 }));
@@ -60,7 +56,7 @@ function LocalizedLayout({ children }: { children: ReactNode }) {
         <RouteSurface>
           <ErrorBoundary
             fallbackRender={({ error }) => (
-              <Stack align="center" as="main" className="shell route-error" gap={4}>
+              <Stack alignCenter as="main" className="shell route-error" gap={16} vertical>
                 <h1>{text('Couldn’t open this view')}</h1>
                 <p>
                   {error instanceof Error ? error.message : text('Please reload to try again.')}
@@ -93,9 +89,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <Locale>
       <CardLanguageProvider>
-        <Theme mode="dark" theme={pocketFolioTheme}>
-          <LocalizedLayout>{children}</LocalizedLayout>
-        </Theme>
+        <LocalizedLayout>{children}</LocalizedLayout>
       </CardLanguageProvider>
     </Locale>
   );

@@ -10,7 +10,7 @@ A free card binder app with tactile page turns, holo effects, and room for your 
 - Share read-only binders and your profile with friends.
 - Manage your collection through the [agent CLI and API](packages/pocket-folio/README.md).
 
-Built with React, [Fate](https://fate.technology), Void, Vite+, Astryx, and fbtee.
+Built with React, [Fate](https://fate.technology), Void, Vite+, @nkzw/design, and fbtee.
 Collection edits save locally and sync to Cloudflare D1; artwork is served from R2.
 
 ## Development

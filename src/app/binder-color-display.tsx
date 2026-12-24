@@ -1,5 +1,5 @@
-import { Stack } from '@astryxdesign/core/Stack';
-import { Switch } from '@astryxdesign/core/Switch';
+import { Switch } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { useMissingArtwork } from '../binder-preferences';
 import { CardScan, cardLightEvents } from '../card-scan';
 import { text } from '../i18n/text';
@@ -20,9 +20,9 @@ export function BinderColorDisplay({
   const printing = binder.slots.find(Boolean);
   const card = (printing ? splitPrinting(printing).card : undefined) ?? catalog[0];
   return (
-    <Stack align="center" direction="horizontal" gap={4}>
+    <Stack alignCenter gap={16}>
       <div className="binder-color-display-control">
-        <Switch label={text('Show all cards in full color')} onChange={onChange} value={value} />
+        <Switch checked={value} label={text('Show all cards in full color')} onChange={onChange} />
       </div>
       <div aria-hidden="true" className="binder-color-display-preview" {...cardLightEvents}>
         {value ? (

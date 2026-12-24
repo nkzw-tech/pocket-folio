@@ -3,8 +3,6 @@ packages:
   - packages/*
 
 allowBuilds:
-  '@astryxdesign/core': false
-  '@astryxdesign/cli': false
   '@swc/core': true
   better-sqlite3: false
   esbuild: true
@@ -17,11 +15,9 @@ catalog:
   vitest: 5.1.2
 
 minimumReleaseAgeExclude:
+  - '@nkzw/design@0.1.0'
   - '@voidzero-dev/vite-plus-core'
   - vite-plus
-  - '@astryxdesign/cli@0.7.26'
-  - '@astryxdesign/core@0.7.26'
-  - '@astryxdesign/theme-neutral@0.7.26'
   - '@cloudflare/workers-utils@0.65.0 || 0.66.0 || 0.67.1'
   - '@nkzw/fate-indexeddb@3.3.0'
   - '@nkzw/fate@3.3.0'

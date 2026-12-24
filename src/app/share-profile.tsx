@@ -1,6 +1,6 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
-import { Link, useShared } from '@void/react';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
+import { useShared } from '@void/react';
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
 import { text } from '../i18n/text';
@@ -47,13 +47,13 @@ export function ShareProfile({ close }: { close: () => void }) {
         }}
       >
         <TextField
-          isRequired
           label={text('Public name')}
           maxLength={80}
           onChange={setName}
+          required
           value={name}
         />
-        <Stack gap={3}>
+        <Stack gap={12} vertical>
           <p className="muted">
             {text(
               'Only selected binders appear on your profile. Anyone with the link can view them.',
@@ -61,6 +61,7 @@ export function ShareProfile({ close }: { close: () => void }) {
           </p>
           {document.binders.map((binder) => (
             <Checkbox
+              checked={selected.has(binder.id)}
               key={binder.id}
               label={binder.name}
               onChange={(checked) => {
@@ -74,36 +75,32 @@ export function ShareProfile({ close }: { close: () => void }) {
                   return next;
                 });
               }}
-              value={selected.has(binder.id)}
             />
           ))}
         </Stack>
-        <Stack direction="horizontal" gap={3} wrap="wrap">
-          <Button
-            isDisabled={saving || !name.trim()}
-            label={text(url ? 'Save changes' : 'Create profile link')}
-            type="submit"
-            variant="primary"
-          />
+        <Stack gap={12} wrap>
+          <Button disabled={saving || !name.trim()} type="submit" variant="primary">
+            {text(url ? 'Save changes' : 'Create profile link')}
+          </Button>
           {url && (
             <Button
-              isDisabled={saving}
-              label={text('Stop sharing')}
+              disabled={saving}
               onClick={() => void save(false)}
               type="button"
-              variant="ghost"
-            />
+              variant="quiet"
+            >
+              {text('Stop sharing')}
+            </Button>
           )}
         </Stack>
       </FormStack>
       {url && (
-        <Stack gap={4}>
-          <TextField isReadOnly label={text('Profile link')} value={url} />
-          <Stack direction="horizontal" gap={3} wrap="wrap">
+        <Stack gap={16} vertical>
+          <TextField label={text('Profile link')} readOnly value={url} />
+          <Stack gap={12} wrap>
             <Button
+              disabled={pending > 0}
               icon={<Copy size={16} />}
-              isDisabled={pending > 0}
-              label={text(copied ? 'Copied' : pending ? 'Saving link…' : 'Copy link')}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
@@ -113,9 +110,13 @@ export function ShareProfile({ close }: { close: () => void }) {
                 }
               }}
               type="button"
-            />
+            >
+              {text(copied ? 'Copied' : 'Copy link')}
+            </Button>
             {!pending && (
-              <Button as={Link} href={url} label={text('View profile')} variant="ghost" />
+              <a className="nkzw-button" data-variant="quiet" href={url}>
+                {text('View profile')}
+              </a>
             )}
           </Stack>
         </Stack>

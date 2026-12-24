@@ -1,66 +1,16 @@
-import {
-  Selector,
-  type SelectorOptionData,
-  type SelectorOptionType,
-} from '@astryxdesign/core/Selector';
-import { Children, isValidElement, useState, type ReactNode } from 'react';
+import { Field, Select as ApolloSelect } from '@nkzw/design';
+import { useState, type ReactNode } from 'react';
 import './select.css';
 
-function optionText(node: ReactNode): string {
-  return Children.toArray(node)
-    .map((child) =>
-      isValidElement<{ children?: ReactNode }>(child)
-        ? optionText(child.props.children)
-        : String(child),
-    )
-    .join('');
-}
-function optionsFromChildren(children: ReactNode): Array<SelectorOptionType> {
-  return Children.toArray(children).flatMap((child): Array<SelectorOptionType> => {
-    if (
-      !isValidElement<{
-        children?: ReactNode;
-        disabled?: boolean;
-        label?: string;
-        value?: string | number;
-      }>(child)
-    ) {
-      return [];
-    }
-    if (child.type === 'option') {
-      return [
-        {
-          disabled: child.props.disabled,
-          label: optionText(child.props.children),
-          value: String(child.props.value ?? optionText(child.props.children)),
-        },
-      ];
-    }
-    if (child.type === 'optgroup') {
-      return [
-        {
-          options: optionsFromChildren(child.props.children) as Array<SelectorOptionData>,
-          title: child.props.label,
-          type: 'section',
-        },
-      ];
-    }
-    return optionsFromChildren(child.props.children);
-  });
-}
-
 export function Select({
-  'aria-label': ariaLabel,
-  children,
   className = '',
   defaultValue = '',
-  disabled,
   label,
-  name,
   onChange,
   size,
   startIcon,
   value,
+  ...props
 }: {
   'aria-label'?: string;
   children: ReactNode;
@@ -70,36 +20,23 @@ export function Select({
   label?: string;
   name?: string;
   onChange?: (value: string) => void;
-  size?: 'sm' | 'md';
+  size?: 'small';
   startIcon?: ReactNode;
   value?: string | number;
 }) {
   const [local, setLocal] = useState(String(defaultValue));
-  const selected = String(value ?? local);
+  const control = (id?: string) => (
+    <ApolloSelect
+      {...props}
+      id={id}
+      onChange={onChange ?? setLocal}
+      value={String(value ?? local)}
+    />
+  );
   return (
-    <div className={`select-field ${className}`} data-name={name} data-value={selected}>
-      <Selector
-        aria-label={ariaLabel}
-        hasClear={false}
-        hasSearch={false}
-        htmlName={name}
-        isDisabled={disabled}
-        isLabelHidden={!label}
-        label={label ?? ariaLabel ?? ''}
-        onChange={(next: string | null) => {
-          const selection = next ?? '';
-          if (selection !== selected) {
-            setLocal(selection);
-            onChange?.(selection);
-          }
-        }}
-        options={optionsFromChildren(children)}
-        renderOption={(option) => <span data-value={option.value}>{option.label}</span>}
-        size={size}
-        startIcon={startIcon}
-        value={selected}
-        width="100%"
-      />
+    <div className={`select-field ${className}`} data-size={size}>
+      {startIcon}
+      {label ? <Field label={label}>{({ id }) => control(id)}</Field> : control()}
     </div>
   );
 }

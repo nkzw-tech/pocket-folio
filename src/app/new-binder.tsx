@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { useState } from 'react';
 import { binderCollections } from '../binder-catalog';
 import { text } from '../i18n/text';
@@ -72,22 +72,22 @@ export function NewBinderDialog({
         }}
       >
         <TextField
-          hasAutoFocus
+          autoFocus
           label={text('Name')}
           maxLength={80}
           onChange={(value) => setName(value)}
           placeholder={set?.label ?? text('My pretty binder')}
           value={name}
         />
-        <Stack className="preset-picker" gap={3}>
+        <Stack className="preset-picker" gap={12} vertical>
           <span>{text('Start with')}</span>
           <SetSearch emptyLabel={text('Empty pages')} onSelect={setPreset} value={preset} />
         </Stack>
         {set && (
           <Checkbox
+            checked={setCover}
             label={text('Use set artwork for cover')}
             onChange={(value) => setSetCover(value)}
-            value={setCover}
           />
         )}
 
@@ -102,19 +102,13 @@ export function NewBinderDialog({
         <BinderColorPicker />
         <PocketOpeningPicker />
         <Checkbox
-          htmlName="doubleSided"
+          checked={doubleSided ?? set?.doubleSided ?? false}
           label={text('Cards on both sides')}
+          name="doubleSided"
           onChange={(value) => setDoubleSided(value)}
-          value={doubleSided ?? set?.doubleSided ?? false}
         />
-        <Button
-          className="primary-button"
-          isDisabled={saving}
-          label={saving ? text('Creating…') : text('Create binder')}
-          type="submit"
-          variant="primary"
-        >
-          {saving ? text('Creating…') : text('Create binder')}
+        <Button className="primary-button" disabled={saving} type="submit" variant="primary">
+          {text('Create binder')}
         </Button>
         {error && <p role="alert">{error}</p>}
       </FormStack>

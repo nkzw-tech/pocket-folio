@@ -6,6 +6,12 @@ import { voidPlugin } from 'void';
 import { localCardAssets } from './scripts/local-card-assets';
 
 export default defineConfig({
+  // Prebundle Apollo before the first render so a delayed dependency reload
+  // cannot split React between the page and the Worker renderer.
+  environments: {
+    client: { optimizeDeps: { include: ['@nkzw/design'] } },
+    void_worker: { optimizeDeps: { include: ['@nkzw/design'] } },
+  },
   fmt: {
     experimentalSortImports: { newlinesBetween: false },
     experimentalSortPackageJson: { sortScripts: true },

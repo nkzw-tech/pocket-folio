@@ -1,6 +1,3 @@
-import { InternationalizationProvider } from '@astryxdesign/core/i18n';
-import german from '@astryxdesign/core/locales/de-DE.generated.js';
-import japanese from '@astryxdesign/core/locales/ja-JP.generated.js';
 import { createLocaleContext, useLocaleContext } from 'fbtee';
 import { startTransition, useEffect, type ReactNode } from 'react';
 import { Select } from '../select';
@@ -39,20 +36,11 @@ function Restore() {
   }, [locale, setLocale]);
   return null;
 }
-const controlMessages = { 'de-DE': german, 'ja-JP': japanese };
-function ControlLocale({ children }: { children: ReactNode }) {
-  const { locale } = useLocaleContext();
-  return (
-    <InternationalizationProvider locale={locale} messages={controlMessages}>
-      {children}
-    </InternationalizationProvider>
-  );
-}
 export function Locale({ children }: { children: ReactNode }) {
   return (
     <Context>
       <Restore />
-      <ControlLocale>{children}</ControlLocale>
+      {children}
     </Context>
   );
 }

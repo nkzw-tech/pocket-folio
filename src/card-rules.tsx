@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@nkzw/design';
 import { Link2 } from 'lucide-react';
 import { createContext, use, useContext, useState, type ReactNode } from 'react';
 import type { BinderCard } from './binder-catalog';
@@ -171,7 +171,7 @@ export default function CardRules({
   if (data === null) {
     return (
       <div className="binder-details">
-        <Button label={uiText('Retry')} onClick={retry} />
+        <Button onClick={retry}>{uiText('Retry')}</Button>
       </div>
     );
   }
@@ -351,7 +351,6 @@ export default function CardRules({
         <div>
           <Button
             icon={<Link2 size={16} />}
-            label={uiText(copyState === 'copied' ? 'Copied' : 'Copy link')}
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(
@@ -362,9 +361,11 @@ export default function CardRules({
                 setCopyState('manual');
               }
             }}
-            size="sm"
-            variant="ghost"
-          />
+            size="small"
+            variant="quiet"
+          >
+            {uiText(copyState === 'copied' ? 'Copied' : 'Copy link')}
+          </Button>
           {copyState === 'manual' && (
             <a href={cardHref(card.id)}>{new URL(cardHref(card.id), location.origin).href}</a>
           )}

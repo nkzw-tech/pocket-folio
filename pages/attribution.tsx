@@ -1,4 +1,4 @@
-import { Stack } from '@astryxdesign/core/Stack';
+import Stack from '@nkzw/stack';
 import { text } from '../src/i18n/text';
 
 const sources = [
@@ -47,8 +47,8 @@ const sources = [
 export default function Attribution() {
   return (
     <main className="shell attribution-page">
-      <Stack gap={8}>
-        <Stack as="header" gap={4}>
+      <Stack gap={32} vertical>
+        <Stack as="header" gap={16} vertical>
           <h1>{text('Attribution')}</h1>
           <p>
             {text(
@@ -68,10 +68,10 @@ export default function Attribution() {
           </p>
         </Stack>
         <p>{text('Thank you to everyone who documents, scans, and preserves these cards.')}</p>
-        <Stack as="ul" className="attribution-sources" gap={6}>
+        <Stack as="ul" className="attribution-sources" gap={24} vertical>
           {sources.map(({ credit, links }) => (
-            <Stack as="li" gap={1} key={links[0][0]}>
-              <Stack direction="horizontal" gap={2}>
+            <Stack as="li" gap={4} key={links[0][0]} vertical>
+              <Stack gap={8}>
                 {links.map(([name, href]) => (
                   <a href={href} key={href}>
                     {name}

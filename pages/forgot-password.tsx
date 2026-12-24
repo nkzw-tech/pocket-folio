@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@nkzw/design';
 import { Link } from '@void/react';
 import { useLocaleContext } from 'fbtee';
 import { useState, type FormEvent } from 'react';
@@ -35,7 +35,7 @@ export default function ForgotPassword() {
     }
   }
   return (
-    <main className="auth-card">
+    <main className="auth-card nkzw-panel">
       <h1>{text('Reset password')}</h1>
       {sent ? (
         <p role="status">
@@ -45,9 +45,9 @@ export default function ForgotPassword() {
         <FormStack onSubmit={submit}>
           <TextField
             autoComplete="email"
-            htmlName="email"
-            isRequired
             label={text('Email')}
+            name="email"
+            required
             type="email"
           />
           {error && (
@@ -55,14 +55,8 @@ export default function ForgotPassword() {
               {error}
             </p>
           )}
-          <Button
-            className="primary-button"
-            isDisabled={pending}
-            label={pending ? text('Sending…') : text('Send reset link')}
-            type="submit"
-            variant="primary"
-          >
-            {pending ? text('Sending…') : text('Send reset link')}
+          <Button className="primary-button" disabled={pending} type="submit" variant="primary">
+            {text('Send reset link')}
           </Button>
         </FormStack>
       )}

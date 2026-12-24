@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Box, Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { Link } from '@void/react';
 import { useLocaleContext } from 'fbtee';
 import { useEffect, useState } from 'react';
@@ -39,24 +39,16 @@ export function AccountSecurity({ user }: { user: SessionUser }) {
     }
   };
   return (
-    <section className="settings-section account-security">
+    <Box as="section" className="settings-section account-security">
       <h2>{text('Account')}</h2>
       <p>
         {user.email} · {user.emailVerified ? text('Verified') : text('Not verified')}
       </p>
-      <Stack align="center" className="settings-fields" direction="horizontal" gap={4} wrap="wrap">
+      <Stack alignCenter className="settings-fields" gap={16} wrap>
         {!user.emailVerified && (
-          <Button
-            isDisabled={pending || sent}
-            label={
-              sent
-                ? text('Verification email sent')
-                : pending
-                  ? text('Sending…')
-                  : text('Send verification email')
-            }
-            onClick={() => void resend()}
-          />
+          <Button disabled={pending || sent} onClick={() => void resend()}>
+            {sent ? text('Verification email sent') : text('Send verification email')}
+          </Button>
         )}
         <Link className="text-button" href="/forgot-password">
           {text('Reset password')}
@@ -68,6 +60,6 @@ export function AccountSecurity({ user }: { user: SessionUser }) {
           {error}
         </p>
       )}
-    </section>
+    </Box>
   );
 }

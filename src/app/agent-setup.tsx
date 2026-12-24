@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Box, CopyButton } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { Link, useRouter } from '@void/react';
 import { useState, useSyncExternalStore } from 'react';
 import { text } from '../i18n/text';
@@ -9,29 +9,13 @@ import './agent-setup.css';
 const subscribe = () => () => {};
 
 function CopyCommand({ label, ready, value }: { label: string; ready: boolean; value: string }) {
-  const [copied, setCopied] = useState('');
-  const [error, setError] = useState(false);
   return (
-    <Stack gap={2}>
-      <Stack align="center" className="agent-command" direction="horizontal" gap={3}>
-        <code>{value}</code>
-        <Button
-          isDisabled={!ready}
-          label={copied === value ? text('Copied') : label}
-          onClick={() => {
-            void navigator.clipboard
-              .writeText(value)
-              .then(() => {
-                setCopied(value);
-                setError(false);
-              })
-              .catch(() => setError(true));
-          }}
-          size="sm"
-        />
-      </Stack>
-      {error && <p role="alert">{text('Could not copy. Select the text and copy it manually.')}</p>}
-    </Stack>
+    <div className="agent-command">
+      <code>{value}</code>
+      <CopyButton copiedLabel={text('Copied')} inline text={ready ? value : ''} variant="quiet">
+        {label}
+      </CopyButton>
+    </div>
   );
 }
 
@@ -47,15 +31,15 @@ export function AgentSetup({ guide = false }: { guide?: boolean }) {
   const quotedOrigin = `'${origin.replaceAll("'", String.raw`'\''`)}'`;
   const prompt = `${text('Use Pocket Folio at')} ${origin}. ${text('Show my binders and the cards I still need.')}`;
   return (
-    <section className="settings-section agent-setup">
+    <Box as="section" className="settings-section agent-setup">
       {!guide && <h2>{text('Connect your agent')}</h2>}
-      <Stack gap={6}>
+      <Stack gap={24} vertical>
         <p>
           {text(
             'Use a local terminal agent with Node.js 24 or newer. Your API key stays in your OS credential store.',
           )}
         </p>
-        <Stack gap={3}>
+        <Stack gap={12} vertical>
           <h3>{text('1. Install the CLI and skill')}</h3>
           <CopyCommand
             label={text('Copy install command')}
@@ -72,7 +56,7 @@ export function AgentSetup({ guide = false }: { guide?: boolean }) {
             value={`pocket-folio skill install --agent ${agent}`}
           />
         </Stack>
-        <Stack gap={3}>
+        <Stack gap={12} vertical>
           <h3>{text('2. Connect your account')}</h3>
           <p>
             {text(
@@ -91,7 +75,7 @@ export function AgentSetup({ guide = false }: { guide?: boolean }) {
             )}
           </p>
         </Stack>
-        <Stack gap={3}>
+        <Stack gap={12} vertical>
           <h3>{text('3. Start a new agent session')}</h3>
           <CopyCommand label={text('Copy example request')} ready={ready} value={prompt} />
           <p>
@@ -100,12 +84,12 @@ export function AgentSetup({ guide = false }: { guide?: boolean }) {
             )}
           </p>
         </Stack>
-        <Stack direction="horizontal" gap={4} wrap="wrap">
+        <Stack gap={16} wrap>
           {!guide && <Link href="/agents">{text('Setup guide')}</Link>}
           <a href="/agent/SKILL.md">{text('Agent skill')}</a>
           <a href="/agent/references/api.md">{text('API reference')}</a>
         </Stack>
       </Stack>
-    </section>
+    </Box>
   );
 }

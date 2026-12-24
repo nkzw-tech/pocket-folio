@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { ArrowLeft, ArrowRight, BookOpen, Maximize2, Minimize2 } from 'lucide-react';
 import {
   memo,
@@ -585,7 +585,9 @@ export function PhysicalBinder({
         event.key === 'Escape' &&
         !event.defaultPrevented &&
         !(event.target as Element | null)?.closest?.('[role="menu"]') &&
-        !document.querySelector('dialog[open], [popover]:popover-open')
+        !document.querySelector(
+          'dialog[open], [aria-modal="true"], [role="menu"], [popover]:popover-open',
+        )
       ) {
         setImmersive(false);
       }
@@ -661,7 +663,7 @@ export function PhysicalBinder({
 
   const canPrevious = destination > 0;
   const compactNavigation = immersive || narrow;
-  const navigationSize = immersive && !narrow ? 'sm' : undefined;
+  const navigationSize = immersive && !narrow ? 'small' : undefined;
   const canNext =
     destination < count - 1 ||
     (narrow &&
@@ -761,11 +763,10 @@ export function PhysicalBinder({
             aria-pressed={immersive}
             className="folio-icon-button"
             icon={<>{immersive ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</>}
-            isIconOnly
-            label={immersive ? text('Exit immersive view') : text('Enter immersive view')}
+            iconOnly
             onClick={() => setImmersive((value) => !value)}
             type="button"
-          ></Button>
+          />
         </div>
       </div>
       {searchControls &&
@@ -1004,32 +1005,26 @@ export function PhysicalBinder({
         </div>
       </div>
       <div className="folio-navigation">
-        <Stack direction="horizontal" gap={1}>
+        <Stack gap={4}>
           <Button
+            aria-label={text('First binder page')}
+            disabled={!canPrevious}
             icon={<span aria-hidden="true">⏮︎</span>}
-            isDisabled={!canPrevious}
-            isIconOnly
-            label={text('First binder page')}
+            iconOnly
             onClick={() => goTo(0)}
             size={navigationSize}
             type="button"
           />
           <Button
             aria-label={text('Previous binder page')}
-            icon={compactNavigation ? <ArrowLeft size={17} /> : undefined}
-            isDisabled={!canPrevious}
-            isIconOnly={compactNavigation}
-            label={text('Previous binder page')}
+            disabled={!canPrevious}
+            icon={<ArrowLeft size={17} />}
+            iconOnly={compactNavigation}
             onClick={() => navigate(-1)}
             size={navigationSize}
             type="button"
           >
-            {!compactNavigation && (
-              <>
-                <ArrowLeft size={17} />
-                <span>{text('Previous')}</span>
-              </>
-            )}
+            {text('Previous')}
           </Button>
         </Stack>
         <div className="folio-page-picker">
@@ -1052,29 +1047,24 @@ export function PhysicalBinder({
           </Select>
           {!immersive && pageActions}
         </div>
-        <Stack direction="horizontal" gap={1}>
+        <Stack gap={4}>
           <Button
             aria-label={text('Next binder page')}
-            icon={compactNavigation ? <ArrowRight size={17} /> : undefined}
-            isDisabled={!canNext}
-            isIconOnly={compactNavigation}
-            label={text('Next binder page')}
+            disabled={!canNext}
+            icon={<ArrowRight size={17} />}
+            iconOnly={compactNavigation}
+            iconPosition="end"
             onClick={() => navigate(1)}
             size={navigationSize}
             type="button"
           >
-            {!compactNavigation && (
-              <>
-                <span>{text('Next')}</span>
-                <ArrowRight size={17} />
-              </>
-            )}
+            {text('Next')}
           </Button>
           <Button
+            aria-label={text('Last binder page')}
+            disabled={!canNext}
             icon={<span aria-hidden="true">⏭︎</span>}
-            isDisabled={!canNext}
-            isIconOnly
-            label={text('Last binder page')}
+            iconOnly
             onClick={() => goTo(count - 1)}
             size={navigationSize}
             type="button"

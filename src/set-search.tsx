@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@nkzw/design';
 import { TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/typeahead/core';
 import { useMemo, useState } from 'react';
 import { binderCollections, languageName, type BinderSet } from './binder-catalog';
@@ -73,11 +73,10 @@ export function SetSearch({
       {value && (
         <Button
           className="text-button"
-          label={emptyLabel}
           onClick={() => onSelect('')}
-          size="sm"
+          size="small"
           type="button"
-          variant="ghost"
+          variant="quiet"
         >
           {emptyLabel}
         </Button>

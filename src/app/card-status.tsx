@@ -1,4 +1,5 @@
-import { Check, ChevronDown, Heart, Package, Plus } from 'lucide-react';
+import { useAction } from '@nkzw/design';
+import { Check, Heart, Package, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { text } from '../i18n/text';
 import { Select } from '../select';
@@ -15,8 +16,15 @@ export function CardStatusControl({
   onChange?: (status: CardStatus) => Promise<void>;
   status: CardStatus;
 }) {
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const { pending, run: change } = useAction<string>(async (next) => {
+    setError(false);
+    try {
+      await onChange?.(next as CardStatus);
+    } catch {
+      setError(true);
+    }
+  });
   const Icon =
     status === 'owned'
       ? Check
@@ -30,24 +38,13 @@ export function CardStatusControl({
   if (compact && !Icon) {
     return null;
   }
-  const change = async (next: string) => {
-    setPending(true);
-    setError(false);
-    try {
-      await onChange?.(next as CardStatus);
-    } catch {
-      setError(true);
-    } finally {
-      setPending(false);
-    }
-  };
   if (!compact && onChange) {
     return (
       <div className="card-status-field" data-status={status}>
         <Select
           aria-label={`Status of ${name}`}
           disabled={pending}
-          onChange={(value) => void change(value)}
+          onChange={change}
           startIcon={Icon ? <Icon size={16} /> : undefined}
           value={status}
         >
@@ -66,32 +63,18 @@ export function CardStatusControl({
       {Icon && <Icon aria-hidden="true" size={compact ? 12 : 14} />}
       <span className="card-status-label">{text(statusLabel(status))}</span>
       {onChange && (
-        <>
-          {!compact && <ChevronDown aria-hidden="true" size={12} />}
-          <select
-            aria-label={`Status of ${name}`}
-            disabled={pending}
-            onChange={async (event) => {
-              const next = event.target.value as CardStatus;
-              setPending(true);
-              setError(false);
-              try {
-                await onChange(next);
-              } catch {
-                setError(true);
-              } finally {
-                setPending(false);
-              }
-            }}
-            value={status}
-          >
-            {cardStatuses.map((value) => (
-              <option key={value} value={value}>
-                {text(statusLabel(value))}
-              </option>
-            ))}
-          </select>
-        </>
+        <select
+          aria-label={`Status of ${name}`}
+          disabled={pending}
+          onChange={(event) => change(event.currentTarget.value)}
+          value={status}
+        >
+          {cardStatuses.map((value) => (
+            <option key={value} value={value}>
+              {text(statusLabel(value))}
+            </option>
+          ))}
+        </select>
       )}
       {error && (
         <span className="card-status-error" role="alert">

@@ -1,4 +1,4 @@
-import { Switch } from '@nkzw/design/apollo';
+import { Switch } from '@nkzw/design';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { text } from './i18n/text';
 

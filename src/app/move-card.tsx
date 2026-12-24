@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { useId, useState } from 'react';
 import { text } from '../i18n/text';
 import { TextField } from '../ui/fields';
@@ -35,22 +35,23 @@ export function MoveCard({
           .finally(() => setPending(false));
       }}
     >
-      <Stack align="center" direction="horizontal" gap={2}>
+      <Stack alignCenter gap={8}>
         <label htmlFor={inputId}>{text('Move to pocket')}</label>
         <TextField
           autoComplete="off"
+          className="pocket-index"
+          disabled={pending}
+          hideLabel
           id={inputId}
           inputMode="numeric"
-          isDisabled={pending}
-          isLabelHidden
           label={text('Move to pocket')}
           maxLength={4}
           onChange={setPocket}
-          size="sm"
           value={pocket}
-          width={56}
         />
-        <Button isDisabled={!valid || pending} label={action} size="sm" type="submit" />
+        <Button disabled={!valid || pending} size="small" type="submit">
+          {action}
+        </Button>
       </Stack>
     </form>
   );

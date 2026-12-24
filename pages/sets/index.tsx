@@ -1,4 +1,4 @@
-import { PageHeader } from '@nkzw/design/apollo';
+import { PageHeader } from '@nkzw/design';
 import { Link, useRouter, useShared } from '@void/react';
 import { useMemo } from 'react';
 import { preferredPrinting } from '../../src/app/model';

@@ -22,7 +22,6 @@ Do not weaken lint rules to avoid fixing issues. Preserve the binder's fast poin
 reduced-motion handling, squircle styling, and bilingual card details.
 
 UI text uses fbtee via src/i18n; keep English, German and Japanese dictionaries in sync.
-Use Astryx where it fits standard controls without replacing custom binder rendering.
 Agent writes must remain scoped, previewable, idempotent and audited. Never log API secrets,
 store plaintext credentials, or allow bearer keys to become browser sessions.
 See docs/catalog.md for adding stable catalog packs.
@@ -30,11 +29,11 @@ See docs/catalog.md for adding stable catalog packs.
 Use @nkzw/typeahead for search/typeahead controls. Keep catalog, picker and binder matching
 consistent through src/card-search-data.ts; preserve exact card numbers and Japanese marks.
 
-UI consistency: use Astryx for standard buttons, fields, selectors, dialogs, menus and tabs.
+UI consistency: use Apollo from @nkzw/design for standard buttons, fields, selectors, dialogs, menus and tabs.
 Keep @nkzw/typeahead and the custom card, binder, ownership-overlay and holo interactions.
-Use Astryx Stack for flow layouts and src/ui/form-stack.tsx for semantic forms. Stack spacing
-steps are 4px; use whole steps, and multiples of 4 for CSS layout padding, margins and gaps.
-Use src/ui/theme.ts and src/ui/controls.css for shared control styling; do not add per-screen
+Use @nkzw/stack for flow layouts and src/ui/form-stack.tsx for semantic forms. Use multiples
+of 4 for Stack gaps, CSS layout padding, margins and gaps.
+Use src/ui/controls.css for shared control styling; do not add per-screen
 button heights or field padding. Standard controls are 44px, compact controls 32px. Preserve
 Salesforce Sans, bold headings/tabs, neutral dark surfaces, faint borders and squircle corners.
 Fine border strokes, font sizes and physical card/page/artwork geometry are not spacing tokens.

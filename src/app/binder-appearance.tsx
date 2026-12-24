@@ -1,4 +1,4 @@
-import { Switch } from '@astryxdesign/core/Switch';
+import { Box, Switch } from '@nkzw/design';
 import { useMissingArtwork } from '../binder-preferences';
 import { text } from '../i18n/text';
 import { MissingCardArtwork } from '../missing-card-artwork';
@@ -9,13 +9,13 @@ const card = cardsById.get('base1-2')!;
 export function BinderAppearance() {
   const [reveal, setReveal] = useMissingArtwork();
   return (
-    <section className="settings-section binder-appearance">
+    <Box as="section" className="settings-section binder-appearance">
       <div>
         <h2>{text('Binder appearance')}</h2>
         <Switch
+          checked={reveal}
           label={text('Show missing artwork in binders')}
           onChange={setReveal}
-          value={reveal}
         />
       </div>
       <div aria-label={text('Missing card preview')} className="missing-artwork-preview">
@@ -29,6 +29,6 @@ export function BinderAppearance() {
           </div>
         </div>
       </div>
-    </section>
+    </Box>
   );
 }

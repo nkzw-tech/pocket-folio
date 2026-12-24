@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { useState } from 'react';
 import { text } from '../i18n/text';
 import { Select } from '../select';
@@ -69,23 +69,11 @@ export function RemovePageDialog({
             : text('Remove this empty page?')}
         </p>
         {error && <p role="alert">{error}</p>}
-        <Stack
-          align="center"
-          className="binder-bottom-actions"
-          direction="horizontal"
-          gap={4}
-          wrap="wrap"
-        >
-          <Button isDisabled={pending} label={text('Cancel')} onClick={close} type="button">
+        <Stack alignCenter className="binder-bottom-actions" gap={16} wrap>
+          <Button disabled={pending} onClick={close} type="button">
             {text('Cancel')}
           </Button>
-          <Button
-            className="danger-button"
-            isDisabled={pending}
-            label={text('Remove page')}
-            type="submit"
-            variant="destructive"
-          >
+          <Button className="danger-button" disabled={pending} tone="danger" type="submit">
             {text('Remove page')}
           </Button>
         </Stack>

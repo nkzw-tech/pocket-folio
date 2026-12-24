@@ -1,13 +1,14 @@
 .settings {
   padding-block: 4px 60px;
 }
+.settings > .nkzw-page-header {
+  margin-block: 24px;
+}
+.settings > .nkzw-page-header h1 {
+  font-size: clamp(32px, 4vw, 40px);
+}
 .settings-section {
-  margin: 24px 0;
-  padding: 28px;
-  border: 1px solid var(--border);
-  border-radius: 32px;
-  corner-shape: squircle;
-  background: var(--surface);
+  margin-block: 24px;
 }
 .settings-section h2 {
   font: 620 25px var(--heading);
@@ -33,8 +34,7 @@
 .missing-artwork-preview {
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 24px;
-  corner-shape: squircle;
+  border-radius: var(--nkzw-panel-radius);
   background: var(--surface-raised);
   pointer-events: none;
   user-select: none;
@@ -58,30 +58,11 @@
   margin-top: 24px;
 }
 
-.key-form fieldset {
-  display: grid;
-  gap: 8px;
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  corner-shape: squircle;
-  padding: 16px;
-}
-.key-form legend {
-  font-size: 12px;
-  padding-inline: 8px;
-}
-.key-permission {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
 .key-secret {
   margin-block: 24px;
   padding: 24px;
   border: 1px solid #85858f;
-  border-radius: 24px;
-  corner-shape: squircle;
+  border-radius: var(--nkzw-panel-radius);
   background: #2a2a32;
 }
 .key-secret .settings-fields {
@@ -108,7 +89,7 @@
 .activity-heading h2 {
   margin: 0;
 }
-.activity-heading .astryx-button {
+.activity-heading .nkzw-button {
   flex-shrink: 0;
   width: 44px;
 }
@@ -117,9 +98,6 @@
   padding-block: 16px;
   font-size: 13px;
 }
-.activity-row summary {
-  cursor: pointer;
-}
 .activity-row small {
   display: block;
   color: var(--muted);
@@ -127,11 +105,6 @@
 }
 .activity-row li {
   padding-block: 8px;
-}
-@media (max-width: 600px) {
-  .settings-section {
-    padding: 20px;
-  }
 }
 
 .key-row > div {
@@ -148,13 +121,11 @@
   margin-top: 24px;
   padding: 20px;
   border: 1px solid var(--border);
-  border-radius: 24px;
-  corner-shape: squircle;
+  border-radius: var(--nkzw-panel-radius);
 }
 .collection-import-preview h3 {
   font: 600 20px var(--heading);
 }
-.collection-file-name,
 .collection-import-binders li {
   overflow-wrap: anywhere;
 }
@@ -188,15 +159,12 @@
   color: #e5a1a1;
 }
 
-.settings-tabs {
-  margin-bottom: 24px;
+.settings .nkzw-tabs {
+  gap: 24px;
 }
-.settings-tabs [role='tab'] {
-  min-height: 44px;
+.settings [role='tab'] {
   font-size: 15px;
   font-weight: 650;
-  border-radius: 16px;
-  corner-shape: squircle;
 }
 .settings [role='tabpanel'] > .settings-section:first-child {
   margin-top: 0;

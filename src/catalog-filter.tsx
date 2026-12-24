@@ -1,4 +1,4 @@
-import { Button, Select } from '@nkzw/design/apollo';
+import { Button, Select } from '@nkzw/design';
 import { CircleX } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 

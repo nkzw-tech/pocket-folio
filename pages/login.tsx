@@ -1,5 +1,5 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import { Button } from '@nkzw/design';
+import Stack from '@nkzw/stack';
 import { Link, useShared } from '@void/react';
 import { useState, type FormEvent } from 'react';
 import { auth } from 'void/client';
@@ -46,33 +46,27 @@ export default function Login() {
     );
   }
   return (
-    <main className="auth-card">
+    <main className="auth-card nkzw-panel">
       <h1>{signup ? text('Create account') : text('Sign in')}</h1>
-      <FormStack defaultOptionality="required" onSubmit={submit}>
+      <FormStack onSubmit={submit}>
         {signup && (
-          <TextField
-            autoComplete="name"
-            htmlName="name"
-            isRequired
-            label={text('Name')}
-            maxLength={80}
-          />
+          <TextField autoComplete="name" label={text('Name')} maxLength={80} name="name" required />
         )}
         <TextField
           autoComplete="username"
-          htmlName="email"
-          isRequired
           label={text('Email')}
+          name="email"
+          required
           type="email"
         />
         <TextField
           autoComplete={signup ? 'new-password' : 'current-password'}
-          htmlName="password"
-          isRequired
           key={signup ? 'signup-password' : 'signin-password'}
           label={text('Password')}
           maxLength={128}
           minLength={10}
+          name="password"
+          required
           type="password"
         />
         {error && (
@@ -80,24 +74,11 @@ export default function Login() {
             {error}
           </p>
         )}
-        <Button
-          className="primary-button"
-          isDisabled={pending}
-          label={pending ? text('Opening…') : signup ? text('Create account') : text('Sign in')}
-          type="submit"
-          variant="primary"
-        >
-          {pending ? text('Opening…') : signup ? text('Create account') : text('Sign in')}
+        <Button className="primary-button" disabled={pending} type="submit" variant="primary">
+          {signup ? text('Create account') : text('Sign in')}
         </Button>
       </FormStack>
-      <Stack
-        align="center"
-        className="auth-actions"
-        direction="horizontal"
-        gap={4}
-        justify="between"
-        wrap="wrap"
-      >
+      <Stack alignCenter between className="auth-actions" gap={16} wrap>
         {!signup && (
           <Link className="text-button" href="/forgot-password">
             {text('Forgot password?')}
@@ -105,13 +86,12 @@ export default function Login() {
         )}
         <Button
           className="text-button"
-          label={signup ? text('Already have an account? Sign in') : text('Create a free account')}
           onClick={() => {
             setSignup(!signup);
             setError('');
           }}
           type="button"
-          variant="ghost"
+          variant="quiet"
         >
           {signup ? text('Already have an account? Sign in') : text('Create a free account')}
         </Button>

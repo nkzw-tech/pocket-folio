@@ -1,5 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
-import { Stack } from '@astryxdesign/core/Stack';
+import Stack from '@nkzw/stack';
 import { Link, useShared } from '@void/react';
 import { lazy } from 'react';
 import type { Props } from './index.server';
@@ -16,15 +15,13 @@ export default function Home({ cards }: Props) {
       <div className="welcome-copy">
         <h1>{text('Your card binder')}</h1>
         <p>{text('Organize your cards and share your binders.')}</p>
-        <Stack
-          align="center"
-          className="welcome-actions"
-          direction="horizontal"
-          gap={4}
-          wrap="wrap"
-        >
-          <Button as={Link} href="/login" label={text('Open your binder')} variant="primary" />
-          <Button as={Link} href="/cards" label={text('Browse the cards')} variant="ghost" />
+        <Stack alignCenter className="welcome-actions" gap={16} wrap>
+          <Link className="nkzw-button" data-variant="primary" href="/login">
+            {text('Open your binder')}
+          </Link>
+          <Link className="nkzw-button" data-variant="quiet" href="/cards">
+            {text('Browse the cards')}
+          </Link>
         </Stack>
       </div>
       <HomeCards ids={cards} />

@@ -1,7 +1,6 @@
-import { Button } from '@astryxdesign/core/Button';
-import { DropdownMenu, type DropdownMenuItemData } from '@astryxdesign/core/DropdownMenu';
+import { Button, DropdownMenu } from '@nkzw/design';
 import { useRouter } from '@void/react';
-import { ChevronDown, LogIn, LogOut, Settings2, UserRound } from 'lucide-react';
+import { ChevronDown, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { auth } from 'void/client';
 import { text } from '../i18n/text';
@@ -30,77 +29,63 @@ export function AccountMenu({ user }: { user: SessionUser | null }) {
       setPending(false);
     }
   };
-  const items: Array<DropdownMenuItemData> = [
-    {
-      icon: Settings2,
-      isDisabled: pending,
-      label: text('Settings'),
-      onClick: () => {
-        void router.visit('/settings');
-      },
-    },
-    user
-      ? {
-          hasCloseOnSelect: false,
-          icon: LogOut,
-          isDisabled: pending,
-          label: pending ? text('Signing out…') : text('Sign out'),
-          onClick: () => {
-            void signOut();
-          },
-        }
-      : {
-          icon: LogIn,
-          label: text('Sign in'),
-          onClick: () => {
-            void router.visit('/login');
-          },
-        },
-  ];
+  const label = user ? `${text('Account')}: ${user.name}` : text('Account');
   return (
     <div className="account-control">
-      <>
-        <DropdownMenu
-          alignment="end"
-          className="account-menu"
-          footer={
-            error ? (
-              <p className="account-menu-error" role="alert">
-                {error}
-              </p>
-            ) : undefined
+      <DropdownMenu
+        align="end"
+        className="account-menu"
+        label={label}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (next) {
+            setError('');
           }
-          isMenuOpen={open}
-          items={items}
-          menuWidth={240}
-          onOpenChange={(value) => {
-            setOpen(value);
-            if (value) {
-              setError('');
-            }
-          }}
-          presentation="popover"
-          renderTrigger={(props) => (
-            <Button
-              label={user ? `${text('Account')}: ${user.name}` : text('Account')}
-              {...props}
-              aria-label={user ? `${text('Account')}: ${user.name}` : text('Account')}
-              className="account-menu-trigger"
-              type="button"
-            >
+        }}
+        open={open}
+        trigger={
+          <Button aria-label={label} className="account-menu-trigger" variant="quiet">
+            {user ? (
+              <AccountAvatar email={user.email} key={user.email} name={user.name} />
+            ) : (
               <span aria-hidden="true" className="account-avatar">
-                {user ? (
-                  <AccountAvatar email={user.email} key={user.email} name={user.name} />
-                ) : (
-                  <UserRound size={17} />
-                )}
+                <UserRound size={17} />
               </span>
-              <span className="account-menu-name">{user?.name ?? text('Account')}</span>
-              <ChevronDown aria-hidden="true" className="account-menu-chevron" size={14} />
-            </Button>
-          )}
-        />
-      </>
+            )}
+            <span className="account-menu-name">{user?.name ?? text('Account')}</span>
+            <ChevronDown aria-hidden="true" className="account-menu-chevron" size={14} />
+          </Button>
+        }
+      >
+        <DropdownMenu.Item
+          disabled={pending}
+          onClick={() => {
+            setOpen(false);
+            void router.visit('/settings');
+          }}
+        >
+          {text('Settings')}
+        </DropdownMenu.Item>
+        {user ? (
+          <DropdownMenu.Item disabled={pending} onClick={() => void signOut()}>
+            {text('Sign out')}
+          </DropdownMenu.Item>
+        ) : (
+          <DropdownMenu.Item
+            onClick={() => {
+              setOpen(false);
+              void router.visit('/login');
+            }}
+          >
+            {text('Sign in')}
+          </DropdownMenu.Item>
+        )}
+        {error && (
+          <p className="account-menu-error" role="alert">
+            {error}
+          </p>
+        )}
+      </DropdownMenu>
     </div>
   );
 }
