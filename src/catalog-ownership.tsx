@@ -1,4 +1,4 @@
-import { Switch } from '@astryxdesign/core/Switch';
+import { Switch } from '@nkzw/design/apollo';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { text } from './i18n/text';
 
@@ -26,7 +26,7 @@ export function CatalogOwnershipToggle({ children }: { children?: ReactNode }) {
   return (
     <div className="catalog-ownership-control">
       {children}
-      <Switch label={text('Show ownership')} onChange={setShowOwnership} value={showOwnership} />
+      <Switch checked={showOwnership} label={text('Show ownership')} onChange={setShowOwnership} />
     </div>
   );
 }

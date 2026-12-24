@@ -1,12 +1,13 @@
+import { PageHeader } from '@nkzw/design/apollo';
 import { Link, useRouter, useShared } from '@void/react';
 import { useMemo } from 'react';
 import { preferredPrinting } from '../../src/app/model';
 import { useWorkspace, type Shared } from '../../src/app/workspace';
 import { languageName } from '../../src/binder-catalog';
+import { CatalogFilter } from '../../src/catalog-filter';
 import { catalogEras, catalogLanguages, catalogSets as sets } from '../../src/catalog-navigation';
 import { CatalogOwnershipToggle, useCatalogOwnership } from '../../src/catalog-ownership';
 import { text } from '../../src/i18n/text';
-import { Select } from '../../src/select';
 import { SetCover } from '../../src/set-cover';
 import { SetSearch, setDataSource } from '../../src/set-search';
 import { useShareParam } from '../../src/share-url';
@@ -49,7 +50,7 @@ export default function SetsPage() {
   return (
     <main className="shell sets-overview catalog-overview">
       <div className="catalog-heading">
-        <h1>{text('Sets')}</h1>
+        <PageHeader count={visible.length} divider={false} title={text('Sets')} />
       </div>
       <div className="catalog-set-picker">
         <SetSearch
@@ -62,27 +63,30 @@ export default function SetsPage() {
           sets={eligible}
           value=""
         />
-        <Select
+        <CatalogFilter
           aria-label={text('Card language')}
-          clearTo=""
-          onChange={(event) => setLanguage(event)}
+          onChange={setLanguage}
+          resetLabel={text('All languages')}
           value={language}
         >
-          <option value="">{text('All languages')}</option>
           {catalogLanguages.map((value) => (
             <option key={value} value={value}>
               {languageName(value)}
             </option>
           ))}
-        </Select>
-        <Select aria-label={text('Era')} clearTo="" onChange={(event) => setEra(event)} value={era}>
-          <option value="">{text('All eras')}</option>
+        </CatalogFilter>
+        <CatalogFilter
+          aria-label={text('Era')}
+          onChange={setEra}
+          resetLabel={text('All eras')}
+          value={era}
+        >
           {catalogEras.map(({ era, range }) => (
             <option key={era} value={era}>
               {era} · {range}
             </option>
           ))}
-        </Select>
+        </CatalogFilter>
       </div>
       {user && (
         <div className="catalog-secondary-toolbar">

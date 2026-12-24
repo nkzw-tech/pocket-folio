@@ -1,32 +1,12 @@
-import { InputClearButton } from '@astryxdesign/core/Field';
-import Typeahead, { type TypeaheadControls, type TypeaheadProps } from '@nkzw/typeahead';
-import { Search } from 'lucide-react';
-import { useRef } from 'react';
+import { Typeahead, type TypeaheadProps } from '@nkzw/design/apollo';
 import { text } from './i18n/text';
 import './card-search.css';
 
-export function SearchTypeahead<T>(props: TypeaheadProps<T>) {
-  const controls = useRef<TypeaheadControls>(null);
+export function SearchTypeahead<T>({ className, ...props }: TypeaheadProps<T>) {
   return (
-    <Typeahead
-      {...props}
-      controlsRef={controls}
-      renderInput={(input) => (
-        <div
-          className="search"
-          data-clearable={(Boolean(input.value) && !input.disabled) || undefined}
-        >
-          <Search aria-hidden="true" size={18} />
-          <input {...input} />
-          <InputClearButton
-            label={text('Clear search')}
-            onClick={() => {
-              controls.current?.focus();
-              controls.current?.clear();
-            }}
-          />
-        </div>
-      )}
-    />
+    // Search also renders inside dialogs portaled outside the app shell.
+    <div className={className} data-density="touch" data-nkzw="dark">
+      <Typeahead {...props} clearable clearLabel={text('Clear search')} />
+    </div>
   );
 }

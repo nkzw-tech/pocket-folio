@@ -1,4 +1,4 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Button, PageHeader } from '@nkzw/design/apollo';
 import { BookOpen, Plus, ZoomIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { CardStatusControl } from './app/card-status';
@@ -15,13 +15,13 @@ import { languageName, type BinderCard, type BinderSet } from './binder-catalog'
 import { CardScan, cardLightEvents } from './card-scan';
 import { CardSearch } from './card-search';
 import { CardDataSource, CardDataSourceView } from './card-search-data';
+import { CatalogFilter } from './catalog-filter';
 import { catalogLanguages, catalogSets, groupSetsByYear } from './catalog-navigation';
 import { CatalogOwnershipToggle, useCatalogOwnership } from './catalog-ownership';
 import { cardRarityKey, groupRarities, rarityLabel } from './catalog-rarity';
 import { CardName } from './i18n/card-language';
 import { useCardTextOptions } from './i18n/card-language-preference';
 import { text } from './i18n/text';
-import { Select } from './select';
 import { cardHref, useCardPreview, useShareParam } from './share-url';
 const NewBinderDialog = lazy(async () => ({
   default: (await import('./app/new-binder')).NewBinderDialog,
@@ -96,7 +96,6 @@ function Catalog({
   const [filter, setFilter] = useShareParam('status', 'all', (value) =>
     ['missing', 'wishlist', 'purchased', 'owned'].includes(value),
   );
-  const [markingAll, setMarkingAll] = useState(false);
   const printingFor = (card: BinderCard) => preferredPrinting(card, ownership);
   const accepts = useMemo(
     () =>
@@ -134,9 +133,7 @@ function Catalog({
   return (
     <main className="shell catalog catalog-overview">
       <div className="catalog-heading">
-        <div className="intro-copy">
-          <h1>{title}</h1>
-        </div>
+        <PageHeader count={visible.length} divider={false} title={title} />
       </div>
       <div className="catalog-set-picker catalog-card-picker">
         <CardSearch
@@ -152,36 +149,33 @@ function Catalog({
         />
         {!collection && (
           <>
-            <Select
+            <CatalogFilter
               aria-label={text('Card language')}
-              clearTo=""
-              onChange={(event) => {
-                const value = event;
+              onChange={(value) => {
                 setLanguage(value);
                 if (value && selectedCollection?.language !== value) {
                   setSetId('');
                 }
                 setLimit(60);
               }}
+              resetLabel={text('All languages')}
               value={language}
             >
-              <option value="">{text('All languages')}</option>
               {catalogLanguages.map((value) => (
                 <option key={value} value={value}>
                   {languageName(value)}
                 </option>
               ))}
-            </Select>
-            <Select
+            </CatalogFilter>
+            <CatalogFilter
               aria-label={text('Card sets')}
-              clearTo=""
-              onChange={(event) => {
-                setSetId(event);
+              onChange={(value) => {
+                setSetId(value);
                 setLimit(60);
               }}
+              resetLabel={text('All sets')}
               value={setId}
             >
-              <option value="">{text('All sets')}</option>
               {yearGroups.map(({ sets, year }) => (
                 <optgroup key={year} label={String(year)}>
                   {sets.map((set) => (
@@ -191,20 +185,19 @@ function Catalog({
                   ))}
                 </optgroup>
               ))}
-            </Select>
+            </CatalogFilter>
           </>
         )}
-        <Select
+        <CatalogFilter
           aria-label={text('Filter by rarity')}
           className="catalog-rarity-filter"
-          clearTo=""
           onChange={(value) => {
             setRarity(value);
             setLimit(60);
           }}
+          resetLabel={text('All rarities')}
           value={activeRarity}
         >
-          <option value="">{text('All rarities')}</option>
           {rarityGroups.map(({ language: rarityLanguage, rarities }) => {
             const options = rarities.map(({ rarity, value }) => (
               <option key={value} value={value}>
@@ -220,7 +213,7 @@ function Catalog({
               options
             );
           })}
-        </Select>
+        </CatalogFilter>
         {collection && (
           <div className="language catalog-set-meta">
             <span aria-hidden="true" className={`flag flag-${collection.language}`} />
@@ -233,34 +226,33 @@ function Catalog({
           {collection && (
             <Button
               className="primary-button"
-              label={text('Create binder')}
+              icon={<Plus size={17} />}
               onClick={() => setCreating(true)}
               type="button"
               variant="primary"
             >
-              <Plus size={17} />
               {text('Create binder')}
             </Button>
           )}
           <CatalogOwnershipToggle>
             {ownershipVisible && (
-              <Select
+              <CatalogFilter
                 aria-label={text('Filter by ownership')}
                 className="catalog-ownership-filter"
-                clearTo="all"
                 onChange={(value) => {
                   setFilter(value);
                   setLimit(60);
                 }}
-                size="sm"
+                resetLabel={text('All')}
+                resetValue="all"
                 value={filter}
               >
-                {['all', 'missing', 'wishlist', 'purchased', 'owned'].map((value) => (
+                {['missing', 'wishlist', 'purchased', 'owned'].map((value) => (
                   <option key={value} value={value}>
                     {text(value[0].toUpperCase() + value.slice(1))}
                   </option>
                 ))}
-              </Select>
+              </CatalogFilter>
             )}
           </CatalogOwnershipToggle>
         </div>
@@ -351,10 +343,7 @@ function Catalog({
             <progress aria-label={`${title} cards owned`} max={cards.length} value={ownedCount} />
           </div>
           <Button
-            isDisabled={!visible.length || markingAll}
-            label={text('Mark all as owned')}
-            onClick={async () => {
-              setMarkingAll(true);
+            action={async () => {
               setError('');
               try {
                 const printings = visible.map(printingFor);
@@ -367,10 +356,9 @@ function Catalog({
                 }
               } catch (error_) {
                 setError(String(error_));
-              } finally {
-                setMarkingAll(false);
               }
             }}
+            disabled={!visible.length}
             type="button"
           >
             {text('Mark all as owned')}

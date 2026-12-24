@@ -1,6 +1,6 @@
-import { Button } from '@astryxdesign/core/Button';
 import { Stack } from '@astryxdesign/core/Stack';
 import { Theme } from '@astryxdesign/core/theme';
+import { Button } from '@nkzw/design/apollo';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
 import '../src/ui/controls.css';
@@ -55,7 +55,7 @@ function LocalizedLayout({ children }: { children: ReactNode }) {
   );
   return (
     <CatalogOwnershipProvider key={user?.id ?? 'guest'}>
-      <div className="app-shell">
+      <div className="app-shell" data-density="touch" data-nkzw="dark">
         {header}
         <RouteSurface>
           <ErrorBoundary
@@ -65,7 +65,7 @@ function LocalizedLayout({ children }: { children: ReactNode }) {
                 <p>
                   {error instanceof Error ? error.message : text('Please reload to try again.')}
                 </p>
-                <Button label={text('Reload')} onClick={() => location.reload()} type="button">
+                <Button onClick={() => location.reload()} type="button">
                   {text('Reload')}
                 </Button>
               </Stack>

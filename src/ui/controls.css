@@ -11,6 +11,43 @@
   --control-height-compact: 32px;
   --control-radius: 16px;
 }
+[data-nkzw] {
+  --nkzw-font: var(--font-sans);
+  --nkzw-accent-dark: var(--accent);
+  --nkzw-size: 14px;
+  --nkzw-height: var(--control-height);
+  --nkzw-button-edge: var(--border-hover);
+  --nkzw-subtle: var(--surface-raised);
+  font: inherit;
+}
+@media (pointer: coarse) {
+  [data-nkzw] {
+    --nkzw-size: 16px;
+  }
+}
+.catalog-filter {
+  min-width: 0;
+  position: relative;
+}
+.catalog-filter .nkzw-select,
+.catalog-filter select {
+  width: 100%;
+}
+.catalog-filter:has(button) select {
+  padding-right: 60px;
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--nkzw-selected);
+}
+.catalog-filter .nkzw-button {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  --nkzw-height: var(--control-height-compact);
+  --nkzw-button-icon: 16px;
+  color: var(--muted);
+}
 @scope ([data-astryx-theme='pocket-folio']) {
   .astryx-button {
     min-height: var(--control-height);

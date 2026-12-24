@@ -49,6 +49,7 @@ export default defineConfig({
           voidReact({ prefetch: { defaultStrategy: 'hover' }, viewTransitions: true }),
         ]),
   ],
+  resolve: { dedupe: ['react', 'react-dom'] },
   server: {
     host: '127.0.0.1',
     port: 5217,

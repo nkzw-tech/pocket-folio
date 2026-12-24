@@ -53,7 +53,6 @@ export function Select({
   'aria-label': ariaLabel,
   children,
   className = '',
-  clearTo,
   defaultValue = '',
   disabled,
   label,
@@ -66,7 +65,6 @@ export function Select({
   'aria-label'?: string;
   children: ReactNode;
   className?: string;
-  clearTo?: string;
   defaultValue?: string | number;
   disabled?: boolean;
   label?: string;
@@ -79,22 +77,17 @@ export function Select({
   const [local, setLocal] = useState(String(defaultValue));
   const selected = String(value ?? local);
   return (
-    <div
-      className={`select-field ${className}`}
-      data-at-default={clearTo === selected || undefined}
-      data-name={name}
-      data-value={selected}
-    >
+    <div className={`select-field ${className}`} data-name={name} data-value={selected}>
       <Selector
         aria-label={ariaLabel}
-        hasClear={clearTo !== undefined}
+        hasClear={false}
         hasSearch={false}
         htmlName={name}
         isDisabled={disabled}
         isLabelHidden={!label}
         label={label ?? ariaLabel ?? ''}
         onChange={(next: string | null) => {
-          const selection = next ?? clearTo ?? '';
+          const selection = next ?? '';
           if (selection !== selected) {
             setLocal(selection);
             onChange?.(selection);
