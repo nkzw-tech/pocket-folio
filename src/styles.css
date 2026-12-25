@@ -68,11 +68,11 @@ button {
 button:disabled {
   cursor: wait;
 }
-a {
+a:where(:not(.nkzw-button)) {
   color: var(--accent);
   text-decoration: none;
 }
-a:hover {
+a:where(:not(.nkzw-button)):hover {
   text-decoration: underline;
 }
 button:focus-visible,
