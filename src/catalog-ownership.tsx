@@ -21,11 +21,10 @@ export function useCatalogOwnership() {
   return context;
 }
 
-export function CatalogOwnershipToggle({ children }: { children?: ReactNode }) {
+export function CatalogOwnershipToggle() {
   const { setShowOwnership, showOwnership } = useCatalogOwnership();
   return (
     <div className="catalog-ownership-control">
-      {children}
       <Switch checked={showOwnership} label={text('Show ownership')} onChange={setShowOwnership} />
     </div>
   );

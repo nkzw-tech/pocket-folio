@@ -36,11 +36,34 @@
 .catalog-filter select {
   width: 100%;
 }
+/* The standalone filter is a field alongside search and select. Only inline
+   actions such as clearing a selection use the compact control size. */
+.card-filters .nkzw-filter-trigger {
+  --nkzw-height: inherit;
+  --nkzw-size: inherit;
+  --nkzw-button-icon: 16px;
+  background: var(--nkzw-surface);
+  color: var(--nkzw-text);
+  font-size: var(--nkzw-size);
+  font-weight: 550;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+.card-filters .nkzw-button-icon {
+  color: var(--nkzw-muted);
+}
+.catalog-filter select {
+  border-color: var(--nkzw-button-edge);
+}
 .catalog-filter:has(button) select {
-  padding-right: 60px;
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  background: var(--nkzw-selected);
+  padding-inline-end: 60px;
+}
+.catalog-filter:has(button) select,
+.card-filters .nkzw-filter-trigger:is([data-active], [aria-expanded='true'], :hover),
+.nkzw-filter-menu button[aria-pressed='true'] {
+  background: var(--nkzw-subtle);
+  color: var(--nkzw-text);
 }
 .catalog-filter .nkzw-button {
   position: absolute;
@@ -51,7 +74,7 @@
   --nkzw-button-icon: 16px;
   color: var(--muted);
 }
-.nkzw-button[data-size='small'],
+.nkzw-button[data-size='small']:not(.nkzw-filter-trigger),
 .select-field[data-size='small'],
 .pocket-index {
   --nkzw-height: var(--control-height-compact);

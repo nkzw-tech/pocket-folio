@@ -3,6 +3,7 @@ import fbtee from '@nkzw/vite-plugin-fbtee';
 import { voidReact } from '@void/react/plugin';
 import { defineConfig } from 'vite-plus';
 import { voidPlugin } from 'void';
+import { cardTypeIndex } from './scripts/card-type-index';
 import { localCardAssets } from './scripts/local-card-assets';
 
 export default defineConfig({
@@ -46,6 +47,7 @@ export default defineConfig({
     options: { typeCheck: true },
   },
   plugins: [
+    cardTypeIndex(),
     localCardAssets(),
     fbtee(),
     ...(process.env.VITEST

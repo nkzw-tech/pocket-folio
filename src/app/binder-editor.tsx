@@ -7,6 +7,7 @@ import { AutoLoad } from '../auto-load';
 import type { BinderCard } from '../binder-catalog';
 import { binderCollections, languageName } from '../binder-catalog';
 import { useMissingArtwork } from '../binder-preferences';
+import { CardFilters, useCardFilters } from '../card-filters';
 import { CardScan, cardLightEvents } from '../card-scan';
 import { CardSearch } from '../card-search';
 import { CardDataSource } from '../card-search-data';
@@ -88,9 +89,6 @@ export function BinderView({
   const [layout, setLayout] = useShareParam('view', 'book', (value) => value === 'grid');
   const [reveal] = useMissingArtwork();
   const [search, setSearch] = useShareParam('q');
-  const [filter, setFilter] = useShareParam('status', 'all', (value) =>
-    ['missing', 'wishlist', 'purchased', 'owned'].includes(value),
-  );
   const [controls, setControls] = useState<HTMLDivElement | null>(null);
   const [preview, setPreview] = useCardPreview();
   const [slot, setSlot] = useState<number>();
@@ -131,12 +129,16 @@ export function BinderView({
     () => new Set(Object.keys(ownership).filter((id) => ownership[id] === 'wishlist')),
     [ownership],
   );
+  const filters = useCardFilters(occupied);
+  const { acceptsType, status: filter } = filters;
   const eligible = useMemo(
     () =>
       occupied.filter(
-        (card) => filter === 'all' || cardStatus(ownership[card.printingId]) === filter,
+        (card) =>
+          (!acceptsType || acceptsType(card)) &&
+          (filter === 'all' || cardStatus(ownership[card.printingId]) === filter),
       ),
-    [occupied, filter, ownership],
+    [occupied, filter, ownership, acceptsType],
   );
   const cardTextOptions = useCardTextOptions();
   const source = useMemo(
@@ -144,7 +146,7 @@ export function BinderView({
     [eligible, cardTextOptions],
   );
   const matches = search.trim() ? source.getQueryResults(search).map(({ data }) => data) : eligible;
-  const filtered = Boolean(search.trim() || filter !== 'all');
+  const filtered = Boolean(search.trim() || filter !== 'all' || acceptsType);
   const setIds = new Set(occupied.map((card) => card.setId));
   const releaseYear =
     setIds.size === 1
@@ -210,7 +212,7 @@ export function BinderView({
     }
     const url = new URL(`/b/${binder.shareToken}`, location.origin);
     const current = new URLSearchParams(location.search);
-    for (const name of ['page', 'view', 'q', 'status']) {
+    for (const name of ['page', 'view', 'q', 'status', 'type']) {
       const value = current.get(name);
       if (value && (name !== 'page' || Number(value) > 1)) {
         url.searchParams.set(name, value);
@@ -291,22 +293,13 @@ export function BinderView({
           {error}
         </p>
       )}
-      <div className={`toolbar${layout === 'book' ? ' binder-toolbar-book' : ''}`}>
+      <div className="toolbar">
         {layout === 'book' ? (
           <div className="binder-search-results" ref={setControls} />
         ) : (
           <CardSearch cards={eligible} onChange={setSearch} onSelect={setPreview} value={search} />
         )}
-        <SegmentedControl
-          className="ownership-filter"
-          label={text('Filter by ownership')}
-          onChange={setFilter}
-          options={['all', 'missing', 'wishlist', 'purchased', 'owned'].map((value) => ({
-            label: text(value[0].toUpperCase() + value.slice(1)),
-            value,
-          }))}
-          value={filter}
-        />
+        <CardFilters filters={filters} />
         {layout === 'grid' && pageActions}
       </div>
       {layout === 'book' ? (

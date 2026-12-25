@@ -445,18 +445,25 @@ progress::-moz-progress-bar {
 }
 .toolbar {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
 }
-.ownership-filter {
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: thin;
+.toolbar > :is(.card-search, .binder-search-results) {
+  flex: 1 0 min(240px, 100%);
 }
-.ownership-filter .nkzw-button {
-  flex: none;
-  white-space: nowrap;
+.card-filters {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 180px;
+  gap: var(--nkzw-space-12);
+  min-width: 0;
+}
+/* Opening a popover adds focus guards alongside its trigger. Count only buttons. */
+.card-filters:has(> button ~ button) {
+  grid-template-columns: 240px 180px;
 }
 .seller-toolbar {
   display: flex;
@@ -1578,12 +1585,8 @@ progress::-moz-progress-bar {
     font-size: 21px;
   }
   .toolbar {
-    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 12px;
-  }
-  .ownership-filter .nkzw-button {
-    flex-grow: 1;
   }
   .card-row {
     grid-template-columns: 79px minmax(0, 1fr);
@@ -1666,22 +1669,10 @@ progress::-moz-progress-bar {
 }
 
 /* Search results float above the binder without changing the toolbar height. */
-.toolbar.binder-toolbar-book {
-  display: grid;
-  grid-template-columns: minmax(180px, 470px) auto;
-  align-items: start;
-}
 .binder-search-results {
   min-width: 0;
-  min-height: 44px;
-}
-@media (max-width: 850px) {
-  .toolbar.binder-toolbar-book {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .binder-toolbar-book > .ownership-filter {
-    justify-self: end;
-  }
+  min-height: var(--control-height);
+  max-width: 470px;
 }
 
 .binder-bulk-actions {
@@ -1725,20 +1716,23 @@ progress::-moz-progress-bar {
   max-width: 240px;
   min-width: 0;
 }
-.catalog-card-picker > .card-search {
-  flex: 1;
-  min-width: 0;
-  margin-right: 0;
+.catalog-card-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) auto repeat(3, minmax(0, 1fr));
 }
-.catalog-card-picker > .catalog-set-meta {
-  margin-left: auto;
+.catalog-card-picker:has(.catalog-set-meta) {
+  grid-template-columns: minmax(0, 1fr) auto minmax(160px, 0.5fr) auto;
+}
+.catalog-card-picker > :is(.catalog-filter, .card-search) {
+  max-width: none;
+  min-width: 0;
 }
 .catalog-secondary-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 48px;
+  min-height: 48px;
   margin-block: -8px var(--nkzw-space-24);
 }
 .catalog-ownership-control {
@@ -1748,11 +1742,6 @@ progress::-moz-progress-bar {
   gap: 8px;
   min-width: 0;
   margin-left: auto;
-}
-.catalog-ownership-filter {
-  width: 156px;
-  min-width: 0;
-  flex: 0 1 156px;
 }
 .catalog-card-number {
   display: inline-flex;
@@ -1808,48 +1797,85 @@ progress::-moz-progress-bar {
 [data-foil='fullart'] .card-scan-shine {
   --foil-light-y: var(--card-light-y, 50%);
 }
+/* Put the search above a complete row of filters before the selects get squeezed. */
+@media (max-width: 1000px) {
+  .catalog-card-picker {
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  }
+  .catalog-card-picker > .card-search {
+    grid-column: 1 / -1;
+  }
+  .catalog-card-picker:has(.catalog-set-meta) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+@media (min-width: 801px) {
+  .catalog-card-picker:has(.card-filters > button ~ button) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > .card-search {
+      grid-column: 1;
+    }
+    > .card-filters,
+    > .catalog-set-meta {
+      grid-column: 2 / -1;
+    }
+    > .card-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
 @media (max-width: 800px) {
   .catalog-set-picker {
-    min-height: 101px;
-    align-content: start;
-    align-items: start;
     flex-wrap: wrap;
   }
-  .catalog-set-meta {
-    width: 100%;
-    margin: 0;
-  }
-  .catalog-card-picker > .catalog-set-meta {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-  }
-  .catalog-set-picker > .card-search {
-    flex: 1 0 100%;
-    max-width: none;
-  }
-  .catalog-set-picker > .set-search-control {
+  .catalog-set-picker > .set-search-control,
+  .picker-toolbar > .set-search-control {
     flex-basis: 100%;
   }
   .catalog-set-picker > .catalog-filter {
     flex: 1;
     max-width: none;
-    min-width: 0;
   }
-  .picker-toolbar > .set-search-control {
+  .catalog-card-picker,
+  .catalog-card-picker:has(.catalog-set-meta) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog-card-picker > .card-filters {
+    display: contents;
+  }
+  .catalog-card-picker .card-filters > button:has(~ button),
+  .catalog-card-picker > .catalog-set-meta {
+    grid-column: 1 / -1;
+  }
+  .catalog-card-picker > .catalog-set-meta {
+    margin: 0;
+    min-height: 0;
+  }
+  .toolbar > :is(.card-search, .binder-search-results) {
     flex-basis: 100%;
+    max-width: none;
+  }
+  .toolbar .card-filters {
+    flex: 1;
+    grid-template-columns: 1.3fr 1fr;
   }
 }
 @media (max-width: 600px) {
-  .catalog-card-picker:not(:has(.catalog-set-meta)) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--nkzw-space-12);
-
-    /* Keep the input compact but give card names and numbers the full row. */
-    :is(.nkzw-typeahead__results, .nkzw-typeahead__empty) {
-      inset-inline-end: calc(-100% - var(--nkzw-space-12));
-    }
+  .toolbar .card-filters {
+    flex: 1 0 100%;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolbar .binder-page-actions,
+  .toolbar .binder-page-actions > button {
+    width: 100%;
+  }
+}
+@media (max-width: 374px) {
+  .catalog-card-picker,
+  .catalog-card-picker:has(.catalog-set-meta) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .scan-language-note {
@@ -2011,7 +2037,7 @@ progress::-moz-progress-bar {
     font-size: 30px;
   }
   .catalog-secondary-toolbar {
-    height: 100px;
+    min-height: 0;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-end;

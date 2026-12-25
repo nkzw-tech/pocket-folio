@@ -12,6 +12,7 @@ import {
 import { useLoadedWorkspace } from './app/workspace';
 import { AutoLoad } from './auto-load';
 import { languageName, type BinderCard, type BinderSet } from './binder-catalog';
+import { CardFilters, useCardFilters } from './card-filters';
 import { CardScan, cardLightEvents } from './card-scan';
 import { CardSearch } from './card-search';
 import { CardDataSource, CardDataSourceView } from './card-search-data';
@@ -93,20 +94,19 @@ function Catalog({
     }
   }, [rarity, activeRarity, setRarity]);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useShareParam('status', 'all', (value) =>
-    ['missing', 'wishlist', 'purchased', 'owned'].includes(value),
-  );
+  const filters = useCardFilters(cards, ownershipVisible);
+  const { acceptsType, status: filter } = filters;
   const printingFor = (card: BinderCard) => preferredPrinting(card, ownership);
   const accepts = useMemo(
     () =>
-      activeRarity || (ownershipVisible && filter !== 'all')
+      activeRarity || acceptsType || filter !== 'all'
         ? (card: BinderCard) =>
+            (!acceptsType || acceptsType(card)) &&
             (!activeRarity || cardRarityKey(card) === activeRarity) &&
-            (!ownershipVisible ||
-              filter === 'all' ||
+            (filter === 'all' ||
               cardStatus(ownership[preferredPrinting(card, ownership)]) === filter)
         : undefined,
-    [activeRarity, filter, ownership, ownershipVisible],
+    [activeRarity, filter, ownership, acceptsType],
   );
   const cardTextOptions = useCardTextOptions();
   const source = useMemo(
@@ -147,6 +147,7 @@ function Catalog({
           placeholder={collection || language || setId ? undefined : text('Search all cards')}
           value={search}
         />
+        <CardFilters filters={filters} onChange={() => setLimit(60)} />
         {!collection && (
           <>
             <CatalogFilter
@@ -234,27 +235,7 @@ function Catalog({
               {text('Create binder')}
             </Button>
           )}
-          <CatalogOwnershipToggle>
-            {ownershipVisible && (
-              <CatalogFilter
-                aria-label={text('Filter by ownership')}
-                className="catalog-ownership-filter"
-                onChange={(value) => {
-                  setFilter(value);
-                  setLimit(60);
-                }}
-                resetLabel={text('All')}
-                resetValue="all"
-                value={filter}
-              >
-                {['missing', 'wishlist', 'purchased', 'owned'].map((value) => (
-                  <option key={value} value={value}>
-                    {text(value[0].toUpperCase() + value.slice(1))}
-                  </option>
-                ))}
-              </CatalogFilter>
-            )}
-          </CatalogOwnershipToggle>
+          <CatalogOwnershipToggle />
         </div>
       )}
       {error && <p role="alert">{error}</p>}

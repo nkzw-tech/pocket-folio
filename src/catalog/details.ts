@@ -43,3 +43,11 @@ export type CardDetails = {
   rarity?: 'common' | 'holo-rare' | 'promo' | 'rare' | 'secret' | 'uncommon';
   rules?: Translation;
 };
+
+export function cardTypes({
+  energy,
+  pokemon,
+}: Pick<CardDetails, 'pokemon' | 'energy'>): ReadonlyArray<Energy> {
+  const primary = pokemon?.energy ?? energy;
+  return pokemon?.types?.length ? pokemon.types : primary ? [primary] : [];
+}

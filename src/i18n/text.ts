@@ -182,6 +182,7 @@ const messages = {
           'Binder interface: Cloudflare provides hosting, database storage, security, and account email delivery. Gravatar provides profile pictures: your browser sends it a hash of your email address and normal connection information, including your IP address, even if no avatar exists. A hash is not anonymous. Card scans are served by our hosted app; following external links is subject to those sites’ policies.',
         ),
       ),
+  Collection: () => String(fbs('Collection', 'Binder interface: Collection')),
   'Collection data': () => String(fbs('Collection data', 'Binder interface: Collection data')),
   'Collection imported.': () =>
     String(fbs('Collection imported.', 'Binder interface: Collection imported.')),
@@ -389,8 +390,6 @@ const messages = {
     String(fbs('External services', 'Binder interface: External services')),
   'Fan project & credits': () =>
     String(fbs('Fan project & credits', 'Binder interface: Fan project & credits')),
-  'Filter by ownership': () =>
-    String(fbs('Filter by ownership', 'Binder interface: Filter by ownership')),
   'Filter by rarity': () => String(fbs('Filter by rarity', 'Binder interface: Filter by rarity')),
   'Filter card set': () => String(fbs('Filter card set', 'Binder interface: Filter card set')),
   'Find a card': () => String(fbs('Find a card', 'Binder interface: Find a card')),
@@ -851,6 +850,7 @@ const messages = {
   'Trainer Gallery Rare Holo': () =>
     String(fbs('Trainer Gallery Rare Holo', 'Binder interface: Trainer Gallery Rare Holo')),
   'Triple Rare': () => String(fbs('Triple Rare', 'Binder interface: Triple Rare')),
+  Type: () => String(fbs('Type', 'Binder interface: Type')),
   'Ultra Rare': () => String(fbs('Ultra Rare', 'Binder interface: Ultra Rare')),
   'Unable to sign out. Please try again.': () =>
     String(
